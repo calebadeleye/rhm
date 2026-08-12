@@ -112,7 +112,7 @@ export default function Schedule() {
       />
 
       <section className="container-page py-16">
-        <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-start">
           <div>
             <p className="eyebrow mb-2">Our Broadcast</p>
             <h1 className="text-3xl font-bold text-ink sm:text-4xl">Programme Schedule</h1>
@@ -134,7 +134,7 @@ export default function Schedule() {
             <ErrorState message="We couldn't load the schedule right now." onRetry={() => refetch()} />
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[280px_1fr] lg:items-start">
             <div className="space-y-6">
               <div className="card p-5">
                 <ScheduleCalendar

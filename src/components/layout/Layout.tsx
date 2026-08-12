@@ -5,7 +5,7 @@ import { GlobalPlayer } from "@/components/player/GlobalPlayer";
 
 export function Layout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col pb-24">
       <Header />
       <main id="main-content" className="flex-1">
         <Outlet />

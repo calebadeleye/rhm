@@ -25,7 +25,7 @@ export default function GetApp() {
       </Helmet>
 
       <section className="bg-surface-warm">
-        <div className="container-page grid gap-10 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
+        <div className="container-page grid grid-cols-1 gap-10 py-16 lg:grid-cols-2 lg:items-center lg:py-24">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-brand-700">
               <Smartphone className="h-3.5 w-3.5" aria-hidden="true" /> Now available
@@ -66,7 +66,7 @@ export default function GetApp() {
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FEATURES.map((feature) => (
               <div key={feature.title} className="card p-5">
                 <feature.icon className="h-6 w-6 text-brand-600" aria-hidden="true" />

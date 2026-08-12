@@ -4,7 +4,7 @@ import { env } from "@/lib/env";
 export function DonationSection() {
   return (
     <section className="bg-brand-900 py-16 text-white" aria-labelledby="donation-heading">
-      <div className="container-page grid gap-10 lg:grid-cols-2 lg:items-center">
+      <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center">
         <div>
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-brand-300">Support the Mission</p>
           <h2 id="donation-heading" className="text-3xl font-bold">
@@ -24,7 +24,7 @@ export function DonationSection() {
           </a>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-2xl bg-white/10 p-6">
             <Gift className="mb-3 h-6 w-6 text-brand-200" aria-hidden="true" />
             <h3 className="font-bold">One-Time Gift</h3>

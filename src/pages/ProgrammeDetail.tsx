@@ -56,7 +56,7 @@ export default function ProgrammeDetail() {
       />
 
       <section className="container-page py-16">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.4fr]">
           <CoverArt
             src={programme.coverImageUrl}
             alt={programme.title}
@@ -113,7 +113,7 @@ export default function ProgrammeDetail() {
         {related.length > 0 && (
           <div className="mt-16">
             <h2 className="mb-6 text-xl font-bold text-ink">Related Episodes</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((sermon) => (
                 <MessageCard key={sermon.id} sermon={sermon} />
               ))}

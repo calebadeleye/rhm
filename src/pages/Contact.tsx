@@ -16,7 +16,7 @@ export default function Contact() {
           <h1 className="text-3xl font-bold text-ink">We'd Love to Hear From You</h1>
         </div>
 
-        <div className="mx-auto grid max-w-4xl gap-10 lg:grid-cols-[1fr_1.3fr]">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-10 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <ul className="space-y-4 text-sm text-ink-soft">
               <li className="flex items-center gap-3">

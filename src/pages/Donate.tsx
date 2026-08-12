@@ -22,7 +22,7 @@ export default function Donate() {
           </p>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-3xl gap-5 sm:grid-cols-2">
+        <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="card p-6 text-center">
             <Gift className="mx-auto mb-3 h-7 w-7 text-brand-600" aria-hidden="true" />
             <h2 className="font-bold text-ink">One-Time Gift</h2>

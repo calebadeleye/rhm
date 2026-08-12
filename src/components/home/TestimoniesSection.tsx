@@ -18,7 +18,7 @@ export function TestimoniesSection() {
           </NavLink>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {approvedTestimonies.slice(0, 3).map((testimony) => (
             <blockquote key={testimony.id} className="card p-6">
               <Quote className="mb-3 h-6 w-6 text-brand-300" aria-hidden="true" />

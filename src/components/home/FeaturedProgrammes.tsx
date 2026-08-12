@@ -19,7 +19,7 @@ export function FeaturedProgrammes() {
         </NavLink>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {featured.map((programme) => {
           const firstSlot = programme.schedule[0];
           return (

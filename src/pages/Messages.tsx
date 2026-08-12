@@ -101,7 +101,7 @@ export default function Messages() {
           <EmptyState title="No messages found" message="Try adjusting your search or filters." />
         ) : (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((sermon) => (
                 <MessageCard key={sermon.id} sermon={sermon} />
               ))}

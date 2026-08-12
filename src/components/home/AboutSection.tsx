@@ -14,7 +14,7 @@ export function AboutSection() {
         <p className="mt-4 text-lg text-ink-soft">{ministryInfo.aboutShort}</p>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-4xl gap-5 sm:grid-cols-3">
+      <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
         {ministryInfo.pillars.map((pillar, index) => {
           const Icon = PILLAR_ICONS[index % PILLAR_ICONS.length];
           return (

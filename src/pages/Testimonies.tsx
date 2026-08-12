@@ -22,7 +22,7 @@ export default function Testimonies() {
           </p>
         </div>
 
-        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
+        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-5 md:grid-cols-3">
           {approvedTestimonies.map((testimony) => (
             <blockquote key={testimony.id} className="card p-6">
               <Quote className="mb-3 h-6 w-6 text-brand-300" aria-hidden="true" />

@@ -18,7 +18,7 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      <div className="container-page relative grid gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
+      <div className="container-page relative grid grid-cols-1 gap-10 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
         <div>
           <p className="eyebrow mb-3">Redemption Radio</p>
           <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl lg:text-6xl">

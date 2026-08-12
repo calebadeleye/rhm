@@ -51,7 +51,7 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="card space-y-5 p-6 sm:p-8">
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="c-name" className="mb-1.5 block text-sm font-semibold text-ink">Name</label>
           <input id="c-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} className="input" autoComplete="name" />

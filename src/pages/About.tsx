@@ -20,7 +20,7 @@ export default function About() {
           <p className="mt-5 text-lg text-ink-soft">{ministryInfo.aboutLong}</p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-4xl gap-5 sm:grid-cols-3">
+        <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
           {ministryInfo.pillars.map((pillar, index) => {
             const Icon = PILLAR_ICONS[index % PILLAR_ICONS.length];
             return (

@@ -32,7 +32,7 @@ export function HereForYouRow() {
         <p className="pt-6 text-center text-xs font-bold uppercase tracking-wider text-brand-700">
           We're Here for You
         </p>
-        <div className="grid gap-6 p-6 sm:grid-cols-3 sm:gap-4 sm:p-8">
+        <div className="grid grid-cols-1 gap-6 p-6 sm:grid-cols-3 sm:gap-4 sm:p-8">
           {ITEMS.map((item) => (
             <div key={item.title} className="text-center sm:border-l sm:border-ink/5 sm:first:border-l-0 sm:px-4">
               <item.icon className="mx-auto mb-3 h-7 w-7 text-brand-600" aria-hidden="true" />
