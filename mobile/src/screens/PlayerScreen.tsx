@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Image, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, Image, PanResponder, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import TrackPlayer, { useProgress } from 'react-native-track-player';
 import { ChevronDown, Heart, MoreHorizontal, RotateCcw, RotateCw, Share2, Volume2 } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -37,11 +37,84 @@ export function PlayerScreen({ navigation }: Props) {
   }, [isEpisode, scheduleQuery.data]);
   const currentPresenter = getPresenterForPlaylist(currentDaypart?.daypart.shortName);
 
+  const isLiveMeta = meta?.type === 'live';
   const artUrl = meta?.artUrl ?? nowPlaying?.song.artUrl ?? null;
-  const title = meta?.title ?? nowPlaying?.song.title ?? 'Redemption Radio';
+  // For a live stream, keep following the polled now-playing title/artist
+  // instead of freezing on whatever was live the moment play was tapped —
+  // otherwise the screen gets stuck showing the pre-live track forever.
+  const title = isLiveMeta
+    ? nowPlaying?.song.title ?? meta?.title ?? 'Redemption Radio'
+    : meta?.title ?? nowPlaying?.song.title ?? 'Redemption Radio';
   const subtitle = currentPresenter
     ? `with ${currentPresenter.name}`
-    : (meta?.subtitle ?? nowPlaying?.song.artist ?? '');
+    : isLiveMeta
+      ? nowPlaying?.streamerName
+        ? `with ${nowPlaying.streamerName}`
+        : nowPlaying?.song.artist ?? meta?.subtitle ?? ''
+      : (meta?.subtitle ?? nowPlaying?.song.artist ?? '');
+
+  // Spins the album art like a turntable while audio is actually playing.
+  const rotation = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (!player.isPlaying) return undefined;
+    const spin = Animated.loop(
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 8000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }),
+    );
+    spin.start();
+    return () => spin.stop();
+  }, [player.isPlaying, rotation]);
+  const rotateStyle = {
+    transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
+  };
+
+  const [volume, setVolume] = useState(1);
+  const [lastNonZeroVolume, setLastNonZeroVolume] = useState(1);
+  const [trackWidth, setTrackWidth] = useState(0);
+
+  useEffect(() => {
+    TrackPlayer.getVolume()
+      .then((current) => {
+        setVolume(current);
+        if (current > 0) setLastNonZeroVolume(current);
+      })
+      .catch(() => {});
+  }, []);
+
+  const applyVolumeAtX = useCallback(
+    (x: number) => {
+      if (trackWidth <= 0) return;
+      const ratio = Math.min(1, Math.max(0, x / trackWidth));
+      setVolume(ratio);
+      if (ratio > 0) setLastNonZeroVolume(ratio);
+      TrackPlayer.setVolume(ratio).catch(() => {});
+    },
+    [trackWidth],
+  );
+
+  // Recreated each render (cheap) so its handlers always close over the
+  // latest trackWidth/applyVolumeAtX — a memoized PanResponder would keep
+  // calling the stale, zero-width version captured on first render.
+  const volumePanResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderGrant: (evt) => applyVolumeAtX(evt.nativeEvent.locationX),
+    onPanResponderMove: (evt) => applyVolumeAtX(evt.nativeEvent.locationX),
+  });
+
+  const toggleMute = () => {
+    if (volume > 0) {
+      setVolume(0);
+      TrackPlayer.setVolume(0).catch(() => {});
+    } else {
+      setVolume(lastNonZeroVolume);
+      TrackPlayer.setVolume(lastNonZeroVolume).catch(() => {});
+    }
+  };
 
   const styles = useMemo(
     () =>
@@ -49,7 +122,17 @@ export function PlayerScreen({ navigation }: Props) {
         container: { flex: 1, backgroundColor: colors.surface.default, padding: 20 },
         topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
         artWrap: { marginTop: 24, alignItems: 'center' },
-        art: { width: '100%', aspectRatio: 1, borderRadius: 24, backgroundColor: colors.surface.muted },
+        art: {
+          width: '100%',
+          aspectRatio: 1,
+          // Fully round so the rotation animation reads as a spinning disc
+          // instead of a square with corners swinging in and out of frame.
+          borderRadius: 1000,
+          backgroundColor: colors.surface.muted,
+          overflow: 'hidden',
+        },
+        artSpinner: { flex: 1 },
+        artImage: { width: '100%', height: '100%' },
         artPlaceholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brand[700] },
         artPlaceholderText: { color: '#ffffff', fontSize: 32, fontWeight: '900' },
         title: { marginTop: 24, fontSize: 22, fontWeight: '800', color: colors.ink.default, textAlign: 'center' },
@@ -74,8 +157,9 @@ export function PlayerScreen({ navigation }: Props) {
         },
         disabled: { opacity: 0.3 },
         volumeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 28 },
-        volumeTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.surface.muted },
-        volumeFill: { width: '60%', height: 4, borderRadius: 2, backgroundColor: colors.brand[600] },
+        volumeTrackHit: { flex: 1, paddingVertical: 14, justifyContent: 'center' },
+        volumeTrack: { height: 4, borderRadius: 2, backgroundColor: colors.surface.muted },
+        volumeFill: { height: 4, borderRadius: 2, backgroundColor: colors.brand[600] },
         bottomRow: { flexDirection: 'row', justifyContent: 'center', gap: 16, marginTop: 28 },
         bottomButton: {
           width: 44,
@@ -85,6 +169,7 @@ export function PlayerScreen({ navigation }: Props) {
           alignItems: 'center',
           justifyContent: 'center',
         },
+        muted: { opacity: 0.4 },
       }),
     [colors],
   );
@@ -113,15 +198,19 @@ export function PlayerScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.artWrap}>
-        {currentPresenter ? (
-          <Image source={currentPresenter.photo} style={styles.art} />
-        ) : artUrl ? (
-          <Image source={{ uri: artUrl }} style={styles.art} />
-        ) : (
-          <View style={[styles.art, styles.artPlaceholder]}>
-            <Text style={styles.artPlaceholderText}>RHM</Text>
-          </View>
-        )}
+        <Pressable onPress={player.togglePlayPause} style={styles.art}>
+          <Animated.View style={[styles.artSpinner, rotateStyle]}>
+            {currentPresenter ? (
+              <Image source={currentPresenter.photo} style={styles.artImage} />
+            ) : artUrl ? (
+              <Image source={{ uri: artUrl }} style={styles.artImage} />
+            ) : (
+              <View style={[styles.artImage, styles.artPlaceholder]}>
+                <Text style={styles.artPlaceholderText}>RHM</Text>
+              </View>
+            )}
+          </Animated.View>
+        </Pressable>
       </View>
 
       <Text style={styles.title} numberOfLines={2}>
@@ -175,9 +264,17 @@ export function PlayerScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.volumeRow}>
-        <Volume2 color={colors.ink.faint} size={18} />
-        <View style={styles.volumeTrack}>
-          <View style={styles.volumeFill} />
+        <Pressable onPress={toggleMute} hitSlop={12} style={volume === 0 && styles.muted}>
+          <Volume2 color={colors.ink.faint} size={18} />
+        </Pressable>
+        <View
+          style={styles.volumeTrackHit}
+          onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
+          {...volumePanResponder.panHandlers}
+        >
+          <View style={styles.volumeTrack}>
+            <View style={[styles.volumeFill, { width: `${Math.round(volume * 100)}%` }]} />
+          </View>
         </View>
       </View>
 

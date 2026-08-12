@@ -3,8 +3,8 @@ import { CalendarDays, Download, HandHeart, Headphones, Radio, Smartphone } from
 import { env } from "@/lib/env";
 
 const APK_PATH = "/downloads/redemption-hour-radio.apk";
-const APK_SIZE_MB = "37";
-const APP_VERSION = "1.0.0";
+const APK_SIZE_MB = "38";
+const APP_VERSION = "1.1.0";
 
 const FEATURES = [
   { icon: Radio, title: "Live Radio", description: "Stream Redemption Radio live, wherever you are." },

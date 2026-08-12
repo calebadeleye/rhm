@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { appendRecord } from "../lib/storage.js";
 import { logger } from "../lib/logger.js";
+import { sendNotificationEmail } from "../lib/mailer.js";
 import {
   contactSchema,
   isHoneypotTripped,
@@ -45,6 +46,21 @@ formsRouter.post("/contact", async (req, res) => {
   try {
     const { website: _website, ...record } = parsed.data;
     await appendRecord("contact.jsonl", record);
+    try {
+      await sendNotificationEmail({
+        subject: `New contact message: ${record.subject}`,
+        text: [
+          `Name: ${record.name}`,
+          `Email: ${record.email}`,
+          `Phone: ${record.phone || "—"}`,
+          "",
+          record.message,
+        ].join("\n"),
+        replyTo: record.email,
+      });
+    } catch (error) {
+      logger.error("Failed to send contact email notification", error);
+    }
     res.status(200).json({ ok: true });
   } catch (error) {
     logger.error("Failed to store contact message", error);
@@ -67,6 +83,22 @@ formsRouter.post("/prayer-requests", async (req, res) => {
     const { website: _website, ...record } = parsed.data;
     // Prayer requests are private — never exposed via any public API route.
     await appendRecord("prayer-requests.jsonl", record);
+    try {
+      await sendNotificationEmail({
+        subject: `New prayer request${record.anonymous ? " (anonymous)" : ""} — ${record.category}`,
+        text: [
+          `Name: ${record.anonymous ? "Anonymous" : record.name || "—"}`,
+          `Email: ${record.email || "—"}`,
+          `Phone: ${record.phone || "—"}`,
+          `Category: ${record.category}`,
+          "",
+          record.request,
+        ].join("\n"),
+        replyTo: record.email || undefined,
+      });
+    } catch (error) {
+      logger.error("Failed to send prayer request email notification", error);
+    }
     res.status(200).json({ ok: true });
   } catch (error) {
     logger.error("Failed to store prayer request", error);

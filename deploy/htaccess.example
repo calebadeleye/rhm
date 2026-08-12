@@ -1,0 +1,23 @@
+# Production .htaccess for /var/www/rhm.com.ng/web (the Apache DocumentRoot).
+#
+# This file is NOT part of the Vite build output (dist/) and is NOT synced
+# by any deploy command — it must be uploaded separately and preserved
+# across deploys. On this host there is no root access to edit the Apache
+# vhost directly, so both the /api/* reverse proxy and the SPA fallback
+# routing have to live here instead of in deploy/apache.conf.example (which
+# assumes vhost-level ProxyPass and requires root).
+#
+# If this file is ever missing, /api/* requests 404 and the site can't
+# reach the backend even though the backend itself is running fine.
+
+RewriteEngine On
+RewriteBase /
+
+# API — reverse proxy to the Express backend (PM2-managed, port 4160).
+RewriteRule ^api/(.*)$ http://127.0.0.1:4160/api/$1 [P,L]
+
+# SPA fallback: client-side routing (React Router) handles unmatched paths.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteRule ^ index.html [L]

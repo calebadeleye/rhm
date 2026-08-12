@@ -29,16 +29,24 @@ export function usePlayer() {
   const playLive = useCallback(async (nowPlaying: NormalisedNowPlaying) => {
     if (!nowPlaying.streamUrl) return;
     await setupPlayer();
-    await TrackPlayer.reset();
-    await TrackPlayer.add({
-      id: LIVE_TRACK_ID,
-      url: nowPlaying.streamUrl,
-      title: nowPlaying.song.title,
-      artist: nowPlaying.song.artist,
-      artwork: nowPlaying.song.artUrl ?? undefined,
-      isLiveStream: true,
-    });
-    await TrackPlayer.play();
+    const activeTrack = await TrackPlayer.getActiveTrack();
+    if (activeTrack?.id === LIVE_TRACK_ID) {
+      // Already connected to the live stream — just resume instead of
+      // tearing down and reconnecting, which is what made "pause" on the
+      // live card look like it was stopping and restarting the stream.
+      await TrackPlayer.play();
+    } else {
+      await TrackPlayer.reset();
+      await TrackPlayer.add({
+        id: LIVE_TRACK_ID,
+        url: nowPlaying.streamUrl,
+        title: nowPlaying.song.title,
+        artist: nowPlaying.song.artist,
+        artwork: nowPlaying.song.artUrl ?? undefined,
+        isLiveStream: true,
+      });
+      await TrackPlayer.play();
+    }
     setCurrentMeta({
       type: 'live',
       id: LIVE_TRACK_ID,

@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Bell, Mail, MapPin, Phone } from 'lucide-react-native';
+import { Bell, HandHeart, Mail, MapPin, Phone } from 'lucide-react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { useNotificationsEnabled } from '../hooks/useNotificationsEnabled';
 import { ministryInfo } from '../data/ministry';
@@ -9,6 +9,7 @@ import { useTypography } from '../theme/typography';
 
 const CONTACT_EMAIL = 'redemptionhourorg@gmail.com';
 const CONTACT_PHONE = '+2348034879983';
+const DONATION_URL = 'https://flutterwave.com/donate/kacjybxx4fxm';
 
 export function ProfileScreen() {
   const { enabled, setEnabled } = useNotificationsEnabled();
@@ -31,6 +32,16 @@ export function ProfileScreen() {
         toggleText: { flex: 1, gap: 2 },
         contactRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
         contactLabel: { flex: 1 },
+        donateButton: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          backgroundColor: colors.brand[600],
+          borderRadius: 14,
+          paddingVertical: 16,
+        },
+        donateButtonLabel: { color: '#ffffff', fontWeight: '700', fontSize: 15 },
         version: { textAlign: 'center', marginTop: 24, fontSize: 12, color: colors.ink.faint },
       }),
     [colors],
@@ -70,6 +81,12 @@ export function ProfileScreen() {
           />
         </View>
       </View>
+
+      <Text style={[typography.caption, styles.sectionTitle]}>Give</Text>
+      <Pressable style={styles.donateButton} onPress={() => Linking.openURL(DONATION_URL)}>
+        <HandHeart color="#ffffff" size={18} />
+        <Text style={styles.donateButtonLabel}>Support the Ministry</Text>
+      </Pressable>
 
       <Text style={[typography.caption, styles.sectionTitle]}>Contact & Support</Text>
       <View style={styles.card}>

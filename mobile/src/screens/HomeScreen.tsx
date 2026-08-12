@@ -73,6 +73,8 @@ export function HomeScreen() {
         },
         liveCardContent: { flex: 1, padding: 18, justifyContent: 'flex-end', gap: 6 },
         liveCardTitle: { fontSize: 24, fontWeight: '800', color: '#ffffff' },
+        liveCardSubtitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+        presenterAvatar: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
         liveCardSubtitle: { fontSize: 14, fontWeight: '600', color: '#e5f5e7' },
         liveCardDescription: { fontSize: 12, color: '#dcefe0' },
         liveCardPlayButton: { position: 'absolute', bottom: 16, right: 16 },
@@ -98,10 +100,20 @@ export function HomeScreen() {
     [colors],
   );
 
-  const handlePlay = async () => {
+  const handleOpenPlayer = async () => {
+    if (!player.isLive && nowPlaying) {
+      await player.playLive(nowPlaying);
+    }
+    openPlayer();
+  };
+
+  const handleTogglePlay = async () => {
+    if (player.isLive) {
+      await player.togglePlayPause();
+      return;
+    }
     if (!nowPlaying) return;
     await player.playLive(nowPlaying);
-    openPlayer();
   };
 
   return (
@@ -128,10 +140,8 @@ export function HomeScreen() {
         </Pressable>
       </View>
 
-      <Pressable onPress={handlePlay} style={styles.liveCard}>
-        {currentPresenter ? (
-          <Image source={currentPresenter.photo} style={StyleSheet.absoluteFill} />
-        ) : nowPlaying?.song.artUrl ? (
+      <Pressable onPress={handleOpenPlayer} style={styles.liveCard}>
+        {nowPlaying?.song.artUrl ? (
           <Image source={{ uri: nowPlaying.song.artUrl }} style={StyleSheet.absoluteFill} />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.liveCardFallbackBg]} />
@@ -141,15 +151,20 @@ export function HomeScreen() {
         <View style={styles.liveCardContent}>
           {nowPlaying?.isLive && <StatusPill status="live" />}
           <Text style={styles.liveCardTitle} numberOfLines={2}>
-            {current?.daypart.name ?? nowPlaying?.song.title ?? 'Redemption Radio'}
+            {nowPlaying?.isLive
+              ? nowPlaying?.song.title ?? current?.daypart.name ?? 'Redemption Radio'
+              : current?.daypart.name ?? nowPlaying?.song.title ?? 'Redemption Radio'}
           </Text>
-          <Text style={styles.liveCardSubtitle} numberOfLines={1}>
-            {currentPresenter
-              ? `with ${currentPresenter.name}`
-              : nowPlaying?.streamerName
-                ? `with ${nowPlaying.streamerName}`
-                : nowPlaying?.song.artist}
-          </Text>
+          <View style={styles.liveCardSubtitleRow}>
+            {currentPresenter && <Image source={currentPresenter.photo} style={styles.presenterAvatar} />}
+            <Text style={styles.liveCardSubtitle} numberOfLines={1}>
+              {currentPresenter
+                ? `with ${currentPresenter.name}`
+                : nowPlaying?.streamerName
+                  ? `with ${nowPlaying.streamerName}`
+                  : nowPlaying?.song.artist}
+            </Text>
+          </View>
           {current?.daypart.description ? (
             <Text style={styles.liveCardDescription} numberOfLines={2}>
               {current.daypart.description}
@@ -161,7 +176,7 @@ export function HomeScreen() {
           {nowPlayingQuery.isLoading ? (
             <ActivityIndicator color="#ffffff" />
           ) : (
-            <PlayButton isPlaying={player.isPlaying && player.isLive} onPress={handlePlay} size={56} />
+            <PlayButton isPlaying={player.isPlaying && player.isLive} onPress={handleTogglePlay} size={56} />
           )}
         </View>
       </Pressable>
