@@ -6,7 +6,7 @@
   "description": "Redemption Hour Radio - Christian online radio station website (frontend)",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-sitemap.mjs && tsc -b && vite build",
+    "build": "node --env-file=.env scripts/generate-sitemap.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc -b --noEmit",

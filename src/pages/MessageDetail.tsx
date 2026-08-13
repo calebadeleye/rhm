@@ -7,7 +7,7 @@ import { ShareButton } from "@/components/ui/ShareButton";
 import { MessageCard } from "@/components/messages/MessageCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { env } from "@/lib/env";
-import { audioObjectSchema } from "@/lib/structuredData";
+import { articleSchema, audioObjectSchema } from "@/lib/structuredData";
 import { EmptyState } from "@/components/ui/StateViews";
 
 export default function MessageDetail() {
@@ -18,6 +18,7 @@ export default function MessageDetail() {
 
   const speaker = getPresenterById(sermon.speakerId);
   const url = new URL(`/messages/${sermon.slug}`, env.siteUrl).toString();
+  const isWritten = !sermon.audioUrl && !!sermon.content;
   const related = sermons.filter((s) => s.id !== sermon.id && s.category === sermon.category).slice(0, 3);
 
   return (
@@ -26,8 +27,9 @@ export default function MessageDetail() {
         title={sermon.title}
         description={sermon.description}
         path={`/messages/${sermon.slug}`}
+        image={sermon.thumbnailUrl ? new URL(sermon.thumbnailUrl, env.siteUrl).toString() : undefined}
         type="article"
-        structuredData={audioObjectSchema(sermon, speaker)}
+        structuredData={isWritten ? articleSchema(sermon, speaker) : audioObjectSchema(sermon, speaker)}
       />
 
       <article className="container-page py-16">

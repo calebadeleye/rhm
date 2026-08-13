@@ -15,6 +15,7 @@ const programmeSlugs = [
 ];
 
 const messageSlugs = [
+  "my-desire",
   "faith-that-moves-mountains",
   "grace-that-transforms",
   "walking-in-purpose",

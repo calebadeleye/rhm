@@ -39,6 +39,25 @@ export function broadcastEventSchema(programme: Programme, presenter?: Presenter
   };
 }
 
+export function articleSchema(message: SermonMessage, author?: Presenter) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: message.title,
+    description: message.description,
+    datePublished: message.publishedAt,
+    image: message.thumbnailUrl ? new URL(message.thumbnailUrl, env.siteUrl).toString() : undefined,
+    mainEntityOfPage: new URL(`/messages/${message.slug}`, env.siteUrl).toString(),
+    articleBody: message.content,
+    author: author ? { "@type": "Person", name: author.name } : undefined,
+    publisher: {
+      "@type": "Organization",
+      name: "Redemption Hour Ministries",
+      url: env.siteUrl,
+    },
+  };
+}
+
 export function audioObjectSchema(message: SermonMessage, speaker?: Presenter) {
   return {
     "@context": "https://schema.org",

@@ -1,81 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://redemptionradio.example.com/</loc>
+    <loc>https://rhm.com.ng/</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/about</loc>
+    <loc>https://rhm.com.ng/about</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes</loc>
+    <loc>https://rhm.com.ng/programmes</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/schedule</loc>
+    <loc>https://rhm.com.ng/schedule</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/listen-live</loc>
+    <loc>https://rhm.com.ng/listen-live</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages</loc>
+    <loc>https://rhm.com.ng/messages</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/testimonies</loc>
+    <loc>https://rhm.com.ng/testimonies</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/prayer-request</loc>
+    <loc>https://rhm.com.ng/prayer-request</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/donate</loc>
+    <loc>https://rhm.com.ng/donate</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/contact</loc>
+    <loc>https://rhm.com.ng/contact</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/privacy</loc>
+    <loc>https://rhm.com.ng/privacy</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/terms</loc>
+    <loc>https://rhm.com.ng/terms</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/morning-devotion</loc>
+    <loc>https://rhm.com.ng/programmes/morning-devotion</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/redemption-word</loc>
+    <loc>https://rhm.com.ng/programmes/redemption-word</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/worship-flow</loc>
+    <loc>https://rhm.com.ng/programmes/worship-flow</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/real-talk-live</loc>
+    <loc>https://rhm.com.ng/programmes/real-talk-live</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/victory-in-prayer</loc>
+    <loc>https://rhm.com.ng/programmes/victory-in-prayer</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/sermons-and-messages</loc>
+    <loc>https://rhm.com.ng/programmes/sermons-and-messages</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/testimonies</loc>
+    <loc>https://rhm.com.ng/programmes/testimonies</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/programmes/overnight-worship</loc>
+    <loc>https://rhm.com.ng/programmes/overnight-worship</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/faith-that-moves-mountains</loc>
+    <loc>https://rhm.com.ng/messages/my-desire</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/grace-that-transforms</loc>
+    <loc>https://rhm.com.ng/messages/faith-that-moves-mountains</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/walking-in-purpose</loc>
+    <loc>https://rhm.com.ng/messages/grace-that-transforms</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/a-testimony-of-healing</loc>
+    <loc>https://rhm.com.ng/messages/walking-in-purpose</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/real-talk-doubt-and-faith</loc>
+    <loc>https://rhm.com.ng/messages/a-testimony-of-healing</loc>
   </url>
   <url>
-    <loc>https://redemptionradio.example.com/messages/evening-worship-devotional</loc>
+    <loc>https://rhm.com.ng/messages/real-talk-doubt-and-faith</loc>
+  </url>
+  <url>
+    <loc>https://rhm.com.ng/messages/evening-worship-devotional</loc>
   </url>
 </urlset>
