@@ -10,6 +10,7 @@ const CATEGORY_ICON: Record<string, typeof Music> = {
   sermon: BookOpen,
   "worship-devotional": Music,
   special: Sparkles,
+  "herald-of-holiness": BookOpen,
 };
 
 const CATEGORY_GRADIENT: Record<string, string> = {
@@ -22,6 +23,7 @@ const CATEGORY_GRADIENT: Record<string, string> = {
   sermon: "from-brand-700 to-brand-500",
   "worship-devotional": "from-brand-600 to-brand-400",
   special: "from-pink-600 to-brand-500",
+  "herald-of-holiness": "from-ink to-brand-700",
 };
 
 interface CoverArtProps {

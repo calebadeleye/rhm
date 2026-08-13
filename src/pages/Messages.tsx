@@ -9,6 +9,7 @@ import type { MessageCategory } from "@/types/content";
 
 const CATEGORIES: { id: MessageCategory | "all"; label: string }[] = [
   { id: "all", label: "All" },
+  { id: "herald-of-holiness", label: "Herald of Holiness" },
   { id: "sermon", label: "Sermons" },
   { id: "teaching", label: "Teaching" },
   { id: "testimony", label: "Testimony" },

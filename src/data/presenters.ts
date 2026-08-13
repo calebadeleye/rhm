@@ -8,9 +8,9 @@ export const presenters: Presenter[] = [
     photoUrl: "/images/presenters/caleb_adeleye.png",
   },
   {
-    id: "eric-johnson",
-    name: "Pastor Eric Johnson",
-    bio: "Senior pastor and founder of Redemption Hour Ministries. Eric has taught the Word for over twenty years, with a focus on grace, discipleship and everyday application of Scripture.",
+    id: "bro-h-a-adeleye",
+    name: "Bro. H. A. Adeleye",
+    bio: "Author of the Herald of Holiness newsletter, published by My Redeemer Liveth Ministries.",
     photoUrl: null,
   },
   {

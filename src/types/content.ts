@@ -38,7 +38,8 @@ export type MessageCategory =
   | "sermon"
   | "teaching"
   | "testimony"
-  | "worship-devotional";
+  | "worship-devotional"
+  | "herald-of-holiness";
 
 export interface SermonMessage {
   id: string;
@@ -51,6 +52,8 @@ export interface SermonMessage {
   durationSeconds: number;
   thumbnailUrl: string;
   audioUrl: string | null;
+  /** Full body text for written pieces (e.g. Herald of Holiness), rendered in place of an audio player. */
+  content?: string;
 }
 
 export interface MinistryPillar {

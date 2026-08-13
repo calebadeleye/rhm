@@ -52,6 +52,12 @@ export default function MessageDetail() {
             <audio controls className="mt-6 w-full" src={sermon.audioUrl}>
               Your browser does not support the audio element.
             </audio>
+          ) : sermon.content ? (
+            <div className="mt-6 space-y-4 text-ink-soft">
+              {sermon.content.split("\n\n").map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
           ) : (
             <div className="mt-6">
               <EmptyState title="Audio not yet available" message="This message's audio will be published here soon." />

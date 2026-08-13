@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { Play } from "lucide-react";
+import { Play, BookOpen } from "lucide-react";
 import type { SermonMessage } from "@/types/content";
 import { getPresenterById } from "@/data/presenters";
 import { CoverArt } from "@/components/ui/CoverArt";
@@ -11,7 +11,10 @@ const CATEGORY_LABEL: Record<SermonMessage["category"], string> = {
   teaching: "Teaching",
   testimony: "Testimony",
   "worship-devotional": "Worship Devotional",
+  "herald-of-holiness": "Herald of Holiness",
 };
+
+const WORDS_PER_MINUTE = 200;
 
 function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -19,19 +22,29 @@ function formatDuration(seconds: number): string {
   return `${minutes}:${String(secs).padStart(2, "0")}`;
 }
 
+function formatReadTime(content: string): string {
+  const words = content.trim().split(/\s+/).length;
+  return `${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min read`;
+}
+
 export function MessageCard({ sermon }: { sermon: SermonMessage }) {
   const speaker = getPresenterById(sermon.speakerId);
+  const isWritten = !sermon.audioUrl && !!sermon.content;
 
   return (
     <div className="card flex flex-col overflow-hidden">
       <NavLink to={`/messages/${sermon.slug}`} className="group relative block aspect-video">
         <CoverArt src={sermon.thumbnailUrl} alt={sermon.title} category={sermon.category} className="h-full w-full" />
         <span className="absolute bottom-2 right-2 rounded bg-ink/70 px-1.5 py-0.5 text-xs font-semibold text-white">
-          {formatDuration(sermon.durationSeconds)}
+          {isWritten ? formatReadTime(sermon.content!) : formatDuration(sermon.durationSeconds)}
         </span>
         <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-brand-700">
-            <Play className="h-5 w-5 translate-x-0.5" aria-hidden="true" fill="currentColor" />
+            {isWritten ? (
+              <BookOpen className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Play className="h-5 w-5 translate-x-0.5" aria-hidden="true" fill="currentColor" />
+            )}
           </span>
         </span>
       </NavLink>
@@ -48,7 +61,15 @@ export function MessageCard({ sermon }: { sermon: SermonMessage }) {
 
         <div className="mt-4 flex items-center justify-between">
           <NavLink to={`/messages/${sermon.slug}`} className="btn-ghost !px-0 text-sm">
-            <Play className="h-4 w-4" aria-hidden="true" /> Play
+            {isWritten ? (
+              <>
+                <BookOpen className="h-4 w-4" aria-hidden="true" /> Read
+              </>
+            ) : (
+              <>
+                <Play className="h-4 w-4" aria-hidden="true" /> Play
+              </>
+            )}
           </NavLink>
           <ShareButton title={sermon.title} url={new URL(`/messages/${sermon.slug}`, env.siteUrl).toString()} />
         </div>

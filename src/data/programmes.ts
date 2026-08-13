@@ -14,8 +14,8 @@ export const programmes: Programme[] = [
     title: "Morning Devotion",
     shortDescription: "A short daily devotion to anchor your morning in Scripture and prayer.",
     description:
-      "Morning Devotion opens each broadcast day with a brief reading, a moment of reflection and a short prayer. Pastor Eric Johnson walks through a passage of Scripture in five minutes or less, giving listeners a steady, unhurried start before the day begins.",
-    presenterId: "eric-johnson",
+      "Morning Devotion opens each broadcast day with a brief reading, a moment of reflection and a short prayer, walking through a passage of Scripture in five minutes or less to give listeners a steady, unhurried start before the day begins.",
+    presenterId: "",
     category: "teaching",
     coverImageUrl: "",
     schedule: [
@@ -34,8 +34,8 @@ export const programmes: Programme[] = [
     title: "Redemption Word",
     shortDescription: "Bible teaching that transforms lives, twice each weekday.",
     description:
-      "Redemption Word is our flagship teaching programme. Pastor Eric Johnson opens the Scriptures verse by verse, addressing real questions of faith and life with clarity and compassion. Broadcast twice daily so listeners can catch it on their morning commute or in the evening.",
-    presenterId: "eric-johnson",
+      "Redemption Word is our flagship teaching programme, opening the Scriptures verse by verse and addressing real questions of faith and life with clarity and compassion. Broadcast twice daily so listeners can catch it on their morning commute or in the evening.",
+    presenterId: "",
     category: "teaching",
     coverImageUrl: "",
     schedule: [
@@ -128,7 +128,7 @@ export const programmes: Programme[] = [
     shortDescription: "Our Sunday teaching, broadcast live from the Redemption Radio studio.",
     description:
       "Sermons and Messages carries our Sunday teaching service live, followed throughout the week by highlights from recent messages. A full library of past sermons is available on the Messages page.",
-    presenterId: "eric-johnson",
+    presenterId: "",
     category: "teaching",
     coverImageUrl: "",
     schedule: [{ day: "sun", startTime: "10:00", endTime: "11:30" }],
