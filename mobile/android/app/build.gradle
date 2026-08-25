@@ -92,15 +92,27 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Real upload key for Play Store release builds. Passwords/alias come
+        // from Gradle properties (set in ~/.gradle/gradle.properties, never
+        // committed) rather than being hardcoded here. Falls back to the
+        // debug config when those properties aren't present on a given
+        // machine, so local/CI builds without the real keystore still work —
+        // they just won't produce a Play-Store-uploadable artifact.
+        if (project.hasProperty('RHM_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(RHM_UPLOAD_STORE_FILE)
+                storePassword RHM_UPLOAD_STORE_PASSWORD
+                keyAlias RHM_UPLOAD_KEY_ALIAS
+                keyPassword RHM_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig project.hasProperty('RHM_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
