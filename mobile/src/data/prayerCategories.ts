@@ -6,6 +6,7 @@ export const prayerCategories = [
   { id: 'salvation', label: 'Salvation of a Loved One' },
   { id: 'grief', label: 'Grief & Loss' },
   { id: 'thanksgiving', label: 'Thanksgiving' },
+  { id: 'testimony', label: 'Testimony' },
   { id: 'other', label: 'Other' },
 ] as const;
 

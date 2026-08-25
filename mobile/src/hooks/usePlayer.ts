@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import TrackPlayer, { State, usePlaybackState } from 'react-native-track-player';
 import { setupPlayer } from '../player/setupPlayer';
+import { addRecentlyPlayed } from '../lib/history';
 import type { NormalisedNowPlaying } from '../types/azuracast';
 import type { Episode } from '../types/episodes';
+import type { SermonMessage } from '../types/content';
 
 export interface PlayerTrackMeta {
   type: 'live' | 'episode';
@@ -54,6 +56,13 @@ export function usePlayer() {
       subtitle: nowPlaying.song.artist,
       artUrl: nowPlaying.song.artUrl,
     });
+    addRecentlyPlayed({
+      id: `live::${nowPlaying.song.title}::${nowPlaying.song.artist}`,
+      type: 'live',
+      title: nowPlaying.song.title,
+      subtitle: nowPlaying.song.artist,
+      artUrl: nowPlaying.song.artUrl,
+    }).catch(() => {});
   }, []);
 
   const playEpisode = useCallback(async (episode: Episode) => {
@@ -74,6 +83,43 @@ export function usePlayer() {
       subtitle: episode.description,
       artUrl: episode.artUrl,
     });
+    addRecentlyPlayed({
+      id: `episode::${episode.id}`,
+      type: 'episode',
+      title: episode.title,
+      subtitle: episode.description,
+      artUrl: episode.artUrl,
+      sourceId: episode.id,
+    }).catch(() => {});
+  }, []);
+
+  const playSermon = useCallback(async (sermon: SermonMessage) => {
+    if (!sermon.audioUrl) return;
+    await setupPlayer();
+    await TrackPlayer.reset();
+    await TrackPlayer.add({
+      id: sermon.id,
+      url: sermon.audioUrl,
+      title: sermon.title,
+      artist: 'Redemption Radio',
+      artwork: sermon.thumbnailUrl || undefined,
+    });
+    await TrackPlayer.play();
+    setCurrentMeta({
+      type: 'episode',
+      id: sermon.id,
+      title: sermon.title,
+      subtitle: sermon.description,
+      artUrl: sermon.thumbnailUrl || null,
+    });
+    addRecentlyPlayed({
+      id: `sermon::${sermon.id}`,
+      type: 'sermon',
+      title: sermon.title,
+      subtitle: sermon.description,
+      artUrl: sermon.thumbnailUrl || null,
+      sourceId: sermon.id,
+    }).catch(() => {});
   }, []);
 
   const togglePlayPause = useCallback(async () => {
@@ -89,5 +135,5 @@ export function usePlayer() {
   const isBuffering = playbackState.state === State.Buffering || playbackState.state === State.Loading;
   const isLive = currentMeta?.type === 'live';
 
-  return { currentMeta, isPlaying, isBuffering, isLive, playLive, playEpisode, togglePlayPause };
+  return { currentMeta, isPlaying, isBuffering, isLive, playLive, playEpisode, playSermon, togglePlayPause };
 }

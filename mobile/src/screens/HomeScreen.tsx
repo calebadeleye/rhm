@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Bell, Clock, Moon, Sun } from 'lucide-react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { StatusPill } from '../components/StatusPill';
-import { PlayButton } from '../components/PlayButton';
 import { EpisodeCard } from '../components/EpisodeCard';
 import { useNowPlaying } from '../hooks/useNowPlaying';
 import { useStationSchedule } from '../hooks/useStationSchedule';
@@ -14,10 +14,11 @@ import { usePlayer } from '../hooks/usePlayer';
 import { useOpenPlayer } from '../hooks/useOpenPlayer';
 import { getCurrentAndNext, formatMinutes12 } from '../lib/liveSchedule';
 import { getPresenterForPlaylist } from '../data/presenterPhotos';
+import { sermons } from '../data/sermons';
 import { env } from '../config/env';
 import { useTheme } from '../theme/ThemeContext';
 import { useTypography } from '../theme/typography';
-import type { RootTabParamList } from '../navigation/types';
+import type { RootStackParamList, RootTabParamList } from '../navigation/types';
 
 export function HomeScreen() {
   const nowPlayingQuery = useNowPlaying();
@@ -26,6 +27,7 @@ export function HomeScreen() {
   const player = usePlayer();
   const openPlayer = useOpenPlayer();
   const tabNavigation = useNavigation<BottomTabNavigationProp<RootTabParamList>>();
+  const rootNavigation = tabNavigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
   const { colors, mode, toggleTheme } = useTheme();
   const typography = useTypography();
 
@@ -37,6 +39,14 @@ export function HomeScreen() {
   const nowPlaying = nowPlayingQuery.data;
   const recentEpisodes = episodesQuery.data?.slice(0, 2) ?? [];
   const currentPresenter = getPresenterForPlaylist(current?.daypart.shortName);
+  const recentHerald = useMemo(
+    () =>
+      sermons
+        .filter((sermon) => sermon.category === 'herald-of-holiness')
+        .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+        .slice(0, 3),
+    [],
+  );
 
   const styles = useMemo(
     () =>
@@ -77,7 +87,6 @@ export function HomeScreen() {
         presenterAvatar: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)' },
         liveCardSubtitle: { fontSize: 14, fontWeight: '600', color: '#e5f5e7' },
         liveCardDescription: { fontSize: 12, color: '#dcefe0' },
-        liveCardPlayButton: { position: 'absolute', bottom: 16, right: 16 },
         upNextCard: {
           flexDirection: 'row',
           alignItems: 'center',
@@ -96,6 +105,18 @@ export function HomeScreen() {
         },
         seeAll: { color: colors.brand[600], fontWeight: '700', fontSize: 13 },
         recentGrid: { flexDirection: 'row', gap: 14 },
+        heraldSection: { marginTop: 28 },
+        heraldRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          backgroundColor: colors.surface.default,
+          borderRadius: 14,
+          padding: 12,
+          marginBottom: 10,
+        },
+        heraldEyebrow: { fontSize: 11, fontWeight: '700', color: colors.brand[600], textTransform: 'uppercase' },
+        heraldBody: { flex: 1 },
       }),
     [colors],
   );
@@ -105,15 +126,6 @@ export function HomeScreen() {
       await player.playLive(nowPlaying);
     }
     openPlayer();
-  };
-
-  const handleTogglePlay = async () => {
-    if (player.isLive) {
-      await player.togglePlayPause();
-      return;
-    }
-    if (!nowPlaying) return;
-    await player.playLive(nowPlaying);
   };
 
   return (
@@ -171,14 +183,6 @@ export function HomeScreen() {
             </Text>
           ) : null}
         </View>
-
-        <View style={styles.liveCardPlayButton}>
-          {nowPlayingQuery.isLoading ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <PlayButton isPlaying={player.isPlaying && player.isLive} onPress={handleTogglePlay} size={56} />
-          )}
-        </View>
       </Pressable>
 
       {next && (
@@ -216,6 +220,30 @@ export function HomeScreen() {
                 openPlayer();
               }}
             />
+          ))}
+        </View>
+      )}
+
+      {recentHerald.length > 0 && (
+        <View style={styles.heraldSection}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={typography.h2}>Herald of Holiness</Text>
+            <Pressable onPress={() => rootNavigation?.navigate('Herald')}>
+              <Text style={styles.seeAll}>See all</Text>
+            </Pressable>
+          </View>
+          {recentHerald.map((sermon) => (
+            <Pressable
+              key={sermon.id}
+              style={styles.heraldRow}
+              onPress={() => rootNavigation?.navigate('MessageReader', { sermonId: sermon.id })}
+            >
+              <View style={styles.heraldBody}>
+                <Text style={styles.heraldEyebrow}>Herald of Holiness</Text>
+                <Text style={typography.bodyBold} numberOfLines={1}>{sermon.title}</Text>
+                <Text style={typography.caption} numberOfLines={2}>{sermon.description}</Text>
+              </View>
+            </Pressable>
           ))}
         </View>
       )}

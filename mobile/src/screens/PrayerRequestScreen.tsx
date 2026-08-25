@@ -10,22 +10,29 @@ import {
 } from 'react-native';
 import { CheckCircle2, HandHeart } from 'lucide-react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
-import type { PrayerCategoryId } from '../data/prayerCategories';
+import { Select } from '../components/Select';
+import { prayerCategories, type PrayerCategoryId } from '../data/prayerCategories';
 import { submitPrayerRequest } from '../api/prayerRequestService';
 import { useTheme } from '../theme/ThemeContext';
 import { useTypography } from '../theme/typography';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// The category picker was removed from this form; every submission is
-// tagged "other" server-side since the backend schema still requires it.
-const DEFAULT_CATEGORY: PrayerCategoryId = 'other';
+interface PrayerFormState {
+  name: string;
+  email: string;
+  phone: string;
+  category: PrayerCategoryId;
+  request: string;
+  anonymous: boolean;
+  consent: boolean;
+}
 
-const initialForm = {
+const initialForm: PrayerFormState = {
   name: '',
   email: '',
   phone: '',
-  category: DEFAULT_CATEGORY,
+  category: 'healing',
   request: '',
   anonymous: false,
   consent: false,
@@ -171,6 +178,15 @@ export function PrayerRequestScreen() {
           </Field>
         </>
       )}
+
+      <Field label="Category" styles={styles} typography={typography}>
+        <Select
+          options={prayerCategories}
+          value={form.category}
+          onChange={(category) => setForm((f) => ({ ...f, category }))}
+          accessibilityLabel="Prayer category"
+        />
+      </Field>
 
       <Field label="Your Prayer Request" error={errors.request} styles={styles} typography={typography}>
         <TextInput

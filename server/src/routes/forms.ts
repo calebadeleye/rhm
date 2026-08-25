@@ -4,6 +4,7 @@ import { logger } from "../lib/logger.js";
 import { sendNotificationEmail } from "../lib/mailer.js";
 import {
   contactSchema,
+  favoriteSchema,
   isHoneypotTripped,
   newsletterSchema,
   prayerRequestSchema,
@@ -126,6 +127,27 @@ formsRouter.post("/testimonies", async (req, res) => {
     res.status(200).json({ ok: true });
   } catch (error) {
     logger.error("Failed to store testimony submission", error);
+    res.status(500).json({ message: "Something went wrong. Please try again." });
+  }
+});
+
+formsRouter.post("/favorites", async (req, res) => {
+  const parsed = favoriteSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: "Please provide a track title." });
+    return;
+  }
+  if (isHoneypotTripped(parsed.data)) {
+    res.status(200).json({ ok: true });
+    return;
+  }
+
+  try {
+    const { website: _website, ...record } = parsed.data;
+    await appendRecord("favorites.jsonl", record);
+    res.status(200).json({ ok: true });
+  } catch (error) {
+    logger.error("Failed to store favorite", error);
     res.status(500).json({ message: "Something went wrong. Please try again." });
   }
 });

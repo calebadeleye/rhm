@@ -1,5 +1,7 @@
+import { View } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createBottomTabNavigator, BottomTabBar } from '@react-navigation/bottom-tabs';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Home, CalendarDays, Headphones, HeartHandshake, User } from 'lucide-react-native';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -8,6 +10,10 @@ import { ListenAgainScreen } from '../screens/ListenAgainScreen';
 import { PrayerRequestScreen } from '../screens/PrayerRequestScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { PlayerScreen } from '../screens/PlayerScreen';
+import { HeraldScreen } from '../screens/HeraldScreen';
+import { MessageReaderScreen } from '../screens/MessageReaderScreen';
+import { MiniPlayerBar } from '../components/MiniPlayerBar';
+import { useAutoPlayLive } from '../hooks/useAutoPlayLive';
 import { useTheme } from '../theme/ThemeContext';
 import type { RootStackParamList, RootTabParamList } from './types';
 
@@ -31,10 +37,20 @@ function ProfileIcon({ color, size }: IconProps) {
   return <User color={color} size={size} />;
 }
 
+function TabBarWithMiniPlayer(props: BottomTabBarProps) {
+  return (
+    <View>
+      <MiniPlayerBar />
+      <BottomTabBar {...props} />
+    </View>
+  );
+}
+
 function MainTabs() {
   const { colors } = useTheme();
   return (
     <Tab.Navigator
+      tabBar={TabBarWithMiniPlayer}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brand[600],
@@ -73,6 +89,7 @@ function MainTabs() {
 
 export function RootNavigator() {
   const { mode, colors } = useTheme();
+  useAutoPlayLive();
   const navigationTheme = {
     ...(mode === 'dark' ? DarkTheme : DefaultTheme),
     colors: {
@@ -90,6 +107,8 @@ export function RootNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="MainTabs" component={MainTabs} />
         <Stack.Screen name="Player" component={PlayerScreen} options={{ presentation: 'modal' }} />
+        <Stack.Screen name="Herald" component={HeraldScreen} />
+        <Stack.Screen name="MessageReader" component={MessageReaderScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

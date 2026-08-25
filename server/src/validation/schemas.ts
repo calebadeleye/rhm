@@ -28,6 +28,7 @@ export const prayerCategoryEnum = z.enum([
   "salvation",
   "grief",
   "thanksgiving",
+  "testimony",
   "other",
 ]);
 
@@ -45,4 +46,11 @@ export const testimonySchema = honeypot.extend({
   name: z.string().max(200).optional().default(""),
   anonymous: z.boolean().default(false),
   text: z.string().min(20).max(5000),
+});
+
+// Intentionally has no user/device identifier field of any kind — favorites
+// are anonymous by design (see the mobile app's Privacy Policy commitment).
+export const favoriteSchema = honeypot.extend({
+  trackTitle: z.string().min(1).max(300),
+  artist: z.string().max(300).optional().default(""),
 });

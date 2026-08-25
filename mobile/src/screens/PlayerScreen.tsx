@@ -3,10 +3,12 @@ import { Animated, Easing, Image, PanResponder, Pressable, Share, StyleSheet, Te
 import TrackPlayer, { useProgress } from 'react-native-track-player';
 import { ChevronDown, Heart, MoreHorizontal, RotateCcw, RotateCw, Share2, Volume2 } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusPill } from '../components/StatusPill';
 import { PlayButton } from '../components/PlayButton';
 import { useNowPlaying } from '../hooks/useNowPlaying';
 import { usePlayer } from '../hooks/usePlayer';
+import { useFavorite } from '../hooks/useFavorite';
 import { useStationSchedule } from '../hooks/useStationSchedule';
 import { formatSeconds } from '../lib/format';
 import { getCurrentAndNext } from '../lib/liveSchedule';
@@ -24,8 +26,8 @@ export function PlayerScreen({ navigation }: Props) {
   const nowPlayingQuery = useNowPlaying();
   const scheduleQuery = useStationSchedule();
   const progress = useProgress(500);
-  const [isFavourite, setIsFavourite] = useState(false);
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   const meta = player.currentMeta;
   const isEpisode = meta?.type === 'episode';
@@ -52,6 +54,10 @@ export function PlayerScreen({ navigation }: Props) {
         ? `with ${nowPlaying.streamerName}`
         : nowPlaying?.song.artist ?? meta?.subtitle ?? ''
       : (meta?.subtitle ?? nowPlaying?.song.artist ?? '');
+  // Clean artist name (no "with ..." prefix) for the favorites key/payload —
+  // `subtitle` above is for display and can be a presenter credit instead.
+  const favoriteArtist = isLiveMeta ? (nowPlaying?.song.artist ?? '') : (meta?.subtitle ?? '');
+  const { favorited: isFavourite, toggle: toggleFavourite } = useFavorite(title, favoriteArtist);
 
   // Spins the album art like a turntable while audio is actually playing.
   const rotation = useRef(new Animated.Value(0)).current;
@@ -119,7 +125,13 @@ export function PlayerScreen({ navigation }: Props) {
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        container: { flex: 1, backgroundColor: colors.surface.default, padding: 20 },
+        container: {
+          flex: 1,
+          backgroundColor: colors.surface.default,
+          padding: 20,
+          paddingTop: 20 + insets.top,
+          paddingBottom: 20 + insets.bottom,
+        },
         topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
         artWrap: { marginTop: 24, alignItems: 'center' },
         art: {
@@ -171,7 +183,7 @@ export function PlayerScreen({ navigation }: Props) {
         },
         muted: { opacity: 0.4 },
       }),
-    [colors],
+    [colors, insets.top, insets.bottom],
   );
 
   const handleShare = () => {
@@ -282,7 +294,7 @@ export function PlayerScreen({ navigation }: Props) {
         <Pressable onPress={handleShare} style={styles.bottomButton}>
           <Share2 color={colors.ink.soft} size={18} />
         </Pressable>
-        <Pressable onPress={() => setIsFavourite((v) => !v)} style={styles.bottomButton}>
+        <Pressable onPress={toggleFavourite} style={styles.bottomButton}>
           <Heart
             color={isFavourite ? colors.brand[600] : colors.ink.soft}
             fill={isFavourite ? colors.brand[600] : 'none'}

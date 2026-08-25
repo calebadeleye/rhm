@@ -11,4 +11,6 @@ export type RootTabParamList = {
 export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<RootTabParamList>;
   Player: undefined;
+  Herald: undefined;
+  MessageReader: { sermonId: string };
 };

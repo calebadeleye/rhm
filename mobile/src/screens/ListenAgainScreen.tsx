@@ -1,24 +1,43 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { EpisodeCard } from '../components/EpisodeCard';
 import { useEpisodes } from '../hooks/useEpisodes';
 import { usePlayer } from '../hooks/usePlayer';
 import { useOpenPlayer } from '../hooks/useOpenPlayer';
+import { useRecentlyPlayed } from '../hooks/useRecentlyPlayed';
+import { useNowPlaying } from '../hooks/useNowPlaying';
+import { sermons } from '../data/sermons';
 import { CATEGORY_FILTERS } from '../data/daypartCategories';
 import { useTheme } from '../theme/ThemeContext';
 import { useTypography } from '../theme/typography';
 import type { DaypartCategory } from '../types/schedule';
+import type { RecentlyPlayedItem } from '../types/history';
 
 export function ListenAgainScreen() {
   const episodesQuery = useEpisodes();
+  const nowPlayingQuery = useNowPlaying();
   const player = usePlayer();
   const openPlayer = useOpenPlayer();
+  const recentlyPlayed = useRecentlyPlayed();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<DaypartCategory | 'all'>('all');
   const { colors } = useTheme();
   const typography = useTypography();
+
+  const handleReplay = async (item: RecentlyPlayedItem) => {
+    if (item.type === 'live') {
+      if (nowPlayingQuery.data) await player.playLive(nowPlayingQuery.data);
+    } else if (item.type === 'episode') {
+      const episode = episodesQuery.data?.find((e) => e.id === item.sourceId);
+      if (episode) await player.playEpisode(episode);
+    } else if (item.type === 'sermon') {
+      const sermon = sermons.find((s) => s.id === item.sourceId);
+      if (sermon) await player.playSermon(sermon);
+    }
+    openPlayer();
+  };
 
   const styles = useMemo(
     () =>
@@ -50,6 +69,13 @@ export function ListenAgainScreen() {
         empty: { alignItems: 'center', marginTop: 60, paddingHorizontal: 20 },
         gridRow: { gap: 14 },
         gridContent: { gap: 14, paddingBottom: 40 },
+        recentSection: { marginTop: 4 },
+        sectionLabel: { fontWeight: '700', textTransform: 'uppercase', marginBottom: 10, marginTop: 16 },
+        recentList: { gap: 12, paddingRight: 4 },
+        recentCard: { width: 120 },
+        recentArt: { width: 120, height: 120, borderRadius: 12, backgroundColor: colors.surface.muted },
+        recentTitle: { marginTop: 6, fontSize: 12, fontWeight: '700', color: colors.ink.default },
+        recentSubtitle: { fontSize: 11, color: colors.ink.soft, marginTop: 1 },
       }),
     [colors],
   );
@@ -67,6 +93,32 @@ export function ListenAgainScreen() {
   return (
     <ScreenContainer scroll={false} style={styles.container}>
       <Text style={typography.h1}>Listen Again</Text>
+
+      {recentlyPlayed.length > 0 && (
+        <View style={styles.recentSection}>
+          <Text style={[typography.caption, styles.sectionLabel]}>Recently Played</Text>
+          <FlatList
+            horizontal
+            data={recentlyPlayed}
+            keyExtractor={(item) => item.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentList}
+            renderItem={({ item }) => (
+              <Pressable style={styles.recentCard} onPress={() => handleReplay(item)}>
+                {item.artUrl ? (
+                  <Image source={{ uri: item.artUrl }} style={styles.recentArt} />
+                ) : (
+                  <View style={styles.recentArt} />
+                )}
+                <Text style={styles.recentTitle} numberOfLines={1}>{item.title}</Text>
+                {item.subtitle ? (
+                  <Text style={styles.recentSubtitle} numberOfLines={1}>{item.subtitle}</Text>
+                ) : null}
+              </Pressable>
+            )}
+          />
+        </View>
+      )}
 
       <View style={styles.searchBar}>
         <Search color={colors.ink.faint} size={18} />
