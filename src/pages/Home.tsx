@@ -8,7 +8,6 @@ import { AboutSection } from "@/components/home/AboutSection";
 import { TestimoniesSection } from "@/components/home/TestimoniesSection";
 import { PrayerRequestSection } from "@/components/home/PrayerRequestSection";
 import { DonationSection } from "@/components/home/DonationSection";
-import { NewsletterSection } from "@/components/home/NewsletterSection";
 import { radioStationSchema } from "@/lib/structuredData";
 
 export default function Home() {
@@ -29,7 +28,6 @@ export default function Home() {
       <TestimoniesSection />
       <PrayerRequestSection />
       <DonationSection />
-      <NewsletterSection />
     </>
   );
 }

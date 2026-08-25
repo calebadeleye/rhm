@@ -24,7 +24,7 @@ function XIcon(props: SVGProps<SVGSVGElement>) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-ink/10 bg-surface-warm pb-24">
+    <footer className="border-t border-ink/10 bg-surface-warm">
       <div className="container-page grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <Logo className="h-14 w-auto" />

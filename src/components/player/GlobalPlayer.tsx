@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ChevronUp, RotateCw, Users, X } from "lucide-react";
+import { ChevronUp, RotateCw, X } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { PlayButton } from "@/components/player/PlayButton";
 import { VolumeControl } from "@/components/player/VolumeControl";
@@ -49,11 +49,6 @@ export function GlobalPlayer() {
               </span>
             </span>
           </button>
-
-          <div className="hidden items-center gap-1.5 text-xs text-ink-soft sm:flex">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span aria-live="polite">{nowPlaying.listenerCount}</span>
-          </div>
 
           {status === "error" ? (
             <button
@@ -131,10 +126,6 @@ function FullPlayerPanel() {
 
         <div className="mb-4 flex items-center justify-between">
           <LiveBadge isOnline={nowPlaying.isOnline} />
-          <div className="flex items-center gap-1.5 text-xs text-ink-soft">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            {nowPlaying.listenerCount} listening
-          </div>
         </div>
 
         <CoverArt

@@ -1,4 +1,3 @@
-import { Users } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { PlayButton } from "@/components/player/PlayButton";
 import { CoverArt } from "@/components/ui/CoverArt";
@@ -12,7 +11,7 @@ interface OnAirNowCardProps {
 }
 
 export function OnAirNowCard({ current, next }: OnAirNowCardProps) {
-  const { nowPlaying, isStationOffline, retry } = usePlayer();
+  const { isStationOffline, retry } = usePlayer();
 
   if (isStationOffline) {
     return (
@@ -29,10 +28,6 @@ export function OnAirNowCard({ current, next }: OnAirNowCardProps) {
           <span className="h-1.5 w-1.5 rounded-full bg-brand-600" aria-hidden="true" />
           On Air Now
         </span>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-ink-soft">
-          <Users className="h-3.5 w-3.5" aria-hidden="true" />
-          <span aria-live="polite">{nowPlaying.listenerCount} listening</span>
-        </span>
       </div>
 
       <div className="flex items-center gap-4">
@@ -48,16 +43,10 @@ export function OnAirNowCard({ current, next }: OnAirNowCardProps) {
         </div>
       </div>
 
-      <div className="my-5 grid grid-cols-2 gap-4 border-y border-ink/5 py-4 text-sm">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Listeners</p>
-          <p className="mt-0.5 font-bold text-ink">{nowPlaying.listenerCount}</p>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Next</p>
-          <p className="mt-0.5 truncate font-bold text-ink">{next?.daypart.name ?? "—"}</p>
-          {next && <p className="text-xs text-ink-soft">{formatMinutes12(next.startMinutes)}</p>}
-        </div>
+      <div className="my-5 border-y border-ink/5 py-4 text-sm">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Next</p>
+        <p className="mt-0.5 truncate font-bold text-ink">{next?.daypart.name ?? "—"}</p>
+        {next && <p className="text-xs text-ink-soft">{formatMinutes12(next.startMinutes)}</p>}
       </div>
 
       <div className="flex justify-end">

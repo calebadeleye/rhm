@@ -15,14 +15,6 @@ export const WEEKDAY_LABELS: Record<WeekdayCode, string> = {
 
 const JS_DAY_TO_CODE: WeekdayCode[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
-export interface ScheduleEntry {
-  programme: Programme;
-  slot: BroadcastSlot;
-  start: Date;
-  end: Date;
-  status: "upcoming" | "live" | "ended";
-}
-
 /** Computes the (year, month, day, weekday, offsetMinutes) of "now" as seen
  * in the station's configured timezone, without any date library. */
 function getStationNowInfo(now: Date, timeZone: string) {
@@ -67,25 +59,6 @@ function stationLocalToInstant(
   const naiveUtcMs = Date.UTC(year, month - 1, day, hh, mm);
   const offset = getOffsetMinutes(new Date(naiveUtcMs), timeZone);
   return new Date(naiveUtcMs - offset * 60_000);
-}
-
-export function getTodaysSchedule(now: Date = new Date()): ScheduleEntry[] {
-  const timeZone = env.stationTimezone;
-  const { year, month, day, weekdayCode } = getStationNowInfo(now, timeZone);
-
-  const entries: ScheduleEntry[] = [];
-
-  for (const programme of programmes) {
-    for (const slot of programme.schedule) {
-      if (slot.day !== weekdayCode) continue;
-      const start = stationLocalToInstant(year, month, day, slot.startTime, timeZone);
-      const end = stationLocalToInstant(year, month, day, slot.endTime, timeZone);
-      const status = now < start ? "upcoming" : now > end ? "ended" : "live";
-      entries.push({ programme, slot, start, end, status });
-    }
-  }
-
-  return entries.sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 export function getWeeklySchedule(): Record<WeekdayCode, { programme: Programme; slot: BroadcastSlot }[]> {

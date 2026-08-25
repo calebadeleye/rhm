@@ -1,4 +1,4 @@
-import { Heart, RotateCw, Share2, Users } from "lucide-react";
+import { Heart, RotateCw, Share2 } from "lucide-react";
 import { usePlayer } from "@/context/PlayerContext";
 import { PlayButton } from "@/components/player/PlayButton";
 import { VolumeControl } from "@/components/player/VolumeControl";
@@ -23,12 +23,6 @@ export function HeroLiveCard() {
     <div className="card p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between">
         <LiveBadge isOnline={nowPlaying.isOnline} />
-        {nowPlaying.isOnline && (
-          <span className="flex items-center gap-1.5 text-xs font-medium text-ink-soft">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span aria-live="polite">{nowPlaying.listenerCount} listening</span>
-          </span>
-        )}
       </div>
 
       {isStationOffline ? (

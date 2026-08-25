@@ -47,6 +47,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isMuted, setIsMuted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isExpanded, setExpanded] = useState(false);
+  // Starts false: browsers block unmuted autoplay without a user gesture, so
+  // attempting to auto-play as soon as the stream URL loads just fails and
+  // flips status to "error" — showing a broken "Reconnect" button on first
+  // load instead of a normal, ready-to-tap Play button.
   const [wantsToPlay, setWantsToPlay] = useState(false);
 
   // Create the single audio element once. Never recreated on re-render.

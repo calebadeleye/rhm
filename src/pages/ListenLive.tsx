@@ -1,4 +1,3 @@
-import { Users } from "lucide-react";
 import { Seo } from "@/components/seo/Seo";
 import { HeroLiveCard } from "@/components/player/HeroLiveCard";
 import { usePlayer } from "@/context/PlayerContext";
@@ -47,11 +46,6 @@ export default function ListenLive() {
               ))}
             </ul>
           )}
-        </div>
-
-        <div className="mx-auto mt-10 flex max-w-2xl items-center justify-center gap-2 text-sm text-ink-soft">
-          <Users className="h-4 w-4" aria-hidden="true" />
-          <span aria-live="polite">{nowPlaying.listenerCount} people listening now</span>
         </div>
       </section>
     </>
