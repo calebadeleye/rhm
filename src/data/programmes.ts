@@ -69,7 +69,23 @@ export const programmes: Programme[] = [
     presenterId: "worship-team",
     category: "worship",
     coverImageUrl: "",
-    schedule: [...slots(MON_TO_SAT, ["14:00", "18:00"]), ...slots(["sun"], ["14:00", "16:00"])],
+    schedule: [
+      ...slots(["mon", "tue", "wed", "thu", "fri"], ["14:00", "18:00"]),
+      ...slots(["sat"], ["14:00", "15:00"], ["16:00", "18:00"]),
+      ...slots(["sun"], ["15:00", "16:00"]),
+    ],
+  },
+  {
+    id: "gospel-radio-favorites",
+    slug: "gospel-radio-favorites",
+    title: "Gospel Radio Favorites",
+    shortDescription: "Country and southern gospel favourites, every weekend.",
+    description:
+      "Gospel Radio Favorites brings two hour-long programmes of country and southern gospel music each week, aired in partnership with Gospel Radio Favorites (gospelradiofavorites.com). Listen on Saturdays at 3 PM Lagos time (9 AM Eastern) and Sundays at 2 PM Lagos time (8 AM Eastern).",
+    presenterId: "",
+    category: "worship",
+    coverImageUrl: "",
+    schedule: [...slots(["sat"], ["15:00", "16:00"]), ...slots(["sun"], ["14:00", "15:00"])],
   },
   {
     id: "faith-hour",

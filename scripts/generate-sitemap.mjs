@@ -8,6 +8,7 @@ const programmeSlugs = [
   "worship-and-reflection",
   "morning-praise",
   "afternoon-gospel-mix",
+  "gospel-radio-favorites",
   "faith-hour",
   "evening-word-and-worship",
   "sunday-service",

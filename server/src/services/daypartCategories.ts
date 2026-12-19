@@ -11,6 +11,7 @@ export const DAYPART_CATEGORY_BY_SHORT_NAME: Record<string, DaypartCategory> = {
   worship_and_reflection: "teaching",
   morning_praise: "worship",
   afternoon_gospel_mix: "worship",
+  gospel_radio_favorites: "worship",
   faith_hour: "teaching",
   evening_word_and_worship: "teaching",
   night_worship: "worship",

@@ -18,7 +18,12 @@ describe("summariseProgrammeTimes", () => {
   });
 
   it("splits days with different hours", () => {
-    expect(summary("afternoon-gospel-mix")).toEqual(["Mon–Sat 2 PM – 6 PM", "Sundays 2 PM – 4 PM"]);
+    expect(summary("afternoon-gospel-mix")).toEqual([
+      "Weekdays 2 PM – 6 PM",
+      "Saturdays 2 PM – 3 PM & 4 PM – 6 PM",
+      "Sundays 3 PM – 4 PM",
+    ]);
+    expect(summary("gospel-radio-favorites")).toEqual(["Saturdays 3 PM – 4 PM", "Sundays 2 PM – 3 PM"]);
     expect(summary("morning-praise")).toEqual(["Mon–Sat 7 AM – 12 PM", "Sundays 7 AM – 10 AM"]);
   });
 
