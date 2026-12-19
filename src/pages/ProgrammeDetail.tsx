@@ -27,7 +27,11 @@ export default function ProgrammeDetail() {
 
   const presenter = getPresenterById(programme.presenterId);
   const nextBroadcast = getNextBroadcast(programme);
-  const related = sermons.filter((s) => s.speakerId === programme.presenterId).slice(0, 3);
+  // Only programmes with a named presenter have related episodes; an empty
+  // presenterId must not match sermons that also have no speaker.
+  const related = programme.presenterId
+    ? sermons.filter((s) => s.speakerId === programme.presenterId).slice(0, 3)
+    : [];
   const url = new URL(`/programmes/${programme.slug}`, env.siteUrl).toString();
 
   const handleReminder = async () => {
