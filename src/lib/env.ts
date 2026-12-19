@@ -13,6 +13,6 @@ export const env = {
   instagramUrl: read("VITE_INSTAGRAM_URL", ""),
   youtubeUrl: read("VITE_YOUTUBE_URL", ""),
   xUrl: read("VITE_X_URL", ""),
-  stationTimezone: read("VITE_STATION_TIMEZONE", "America/New_York"),
+  stationTimezone: read("VITE_STATION_TIMEZONE", "Africa/Lagos"),
   apiBase: read("VITE_API_BASE", "/api"),
 } as const;

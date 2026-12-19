@@ -42,8 +42,10 @@ function expandItemForDate(
     return occurrences;
   }
 
+  // A slot ending exactly at midnight (e.g. 22:00–00:00) has no tail on the
+  // following day; skip it rather than emit a zero-length 00:00–00:00 row.
   const previousInfo = addStationDays(info, -1);
-  if (matchesDay(item.days, previousInfo.weekdayIndex)) {
+  if (item.endMinutes > 0 && matchesDay(item.days, previousInfo.weekdayIndex)) {
     occurrences.push({
       daypart,
       start: stationLocalMinutesToInstant(info.year, info.month, info.day, 0, timeZone),

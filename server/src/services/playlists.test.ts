@@ -75,9 +75,25 @@ describe("normalisePlaylist", () => {
   it("filters out-of-range day values", () => {
     const result = normalisePlaylist({
       ...basePlaylist,
-      schedule_items: [{ start_time: 500, end_time: 700, days: [1, 2, 9, -1] }],
+      schedule_items: [{ start_time: 500, end_time: 700, days: [1, 2, 9, -1, 0] }],
     });
     expect(result?.scheduleItems[0].days).toEqual([1, 2]);
+  });
+
+  it("converts AzuraCast's Sunday (7) to 0 instead of dropping it", () => {
+    const result = normalisePlaylist({
+      ...basePlaylist,
+      schedule_items: [
+        { start_time: 1000, end_time: 1200, days: [7] },
+        { start_time: 1000, end_time: 1200, days: [1, 2, 3, 4, 5, 6] },
+        { start_time: 1000, end_time: 1200, days: [1, 2, 3, 4, 5, 6, 7] },
+      ],
+    });
+    expect(result?.scheduleItems.map((item) => item.days)).toEqual([
+      [0],
+      [1, 2, 3, 4, 5, 6],
+      [0, 1, 2, 3, 4, 5, 6],
+    ]);
   });
 
   it("never includes admin fields like toggle/clone/reshuffle links", () => {

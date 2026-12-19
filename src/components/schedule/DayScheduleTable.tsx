@@ -3,7 +3,9 @@ import { NavLink } from "react-router-dom";
 import { CategoryBadge } from "@/components/schedule/CategoryBadge";
 import { StatusIcon, StatusPill } from "@/components/schedule/StatusPill";
 import { EmptyState } from "@/components/ui/StateViews";
+import { env } from "@/lib/env";
 import { formatMinutes12 } from "@/lib/liveSchedule";
+import { formatVisitorRange, timeZoneAbbreviation } from "@/lib/timezone";
 import { downloadIcsReminder, scheduleBrowserReminder } from "@/lib/reminders";
 import type { DaypartOccurrence } from "@/types/schedule";
 
@@ -11,6 +13,10 @@ interface DayScheduleTableProps {
   occurrences: DaypartOccurrence[];
   nextId: number | null;
   emptyMessage?: string;
+}
+
+function visitorRange(occurrence: DaypartOccurrence): string | null {
+  return formatVisitorRange(occurrence.start, occurrence.end, env.stationTimezone);
 }
 
 export function DayScheduleTable({ occurrences, nextId, emptyMessage }: DayScheduleTableProps) {
@@ -64,8 +70,18 @@ export function DayScheduleTable({ occurrences, nextId, emptyMessage }: DaySched
                 key={`${occurrence.daypart.id}-${occurrence.startMinutes}-${index}`}
                 className={`border-b border-ink/5 last:border-0 ${occurrence.status === "live" ? "bg-brand-50/40" : ""}`}
               >
-                <td className="whitespace-nowrap py-4 pr-4 align-top font-semibold text-ink">
-                  {formatMinutes12(occurrence.startMinutes)} - {formatMinutes12(occurrence.endMinutes)}
+                <td className="whitespace-nowrap py-4 pr-4 align-top">
+                  <span className="font-semibold text-ink">
+                    {formatMinutes12(occurrence.startMinutes)} – {formatMinutes12(occurrence.endMinutes)}{" "}
+                    <span className="text-xs font-normal text-ink-faint">
+                      {timeZoneAbbreviation(occurrence.start, env.stationTimezone)}
+                    </span>
+                  </span>
+                  {visitorRange(occurrence) && (
+                    <span className="mt-0.5 block text-xs text-ink-soft">
+                      {visitorRange(occurrence)} <span className="text-ink-faint">your time</span>
+                    </span>
+                  )}
                 </td>
                 <td className="py-4 pr-4 align-top">
                   <NavLink

@@ -48,6 +48,14 @@ describe("getOccurrencesForDate — non-wrapping slots", () => {
   });
 });
 
+describe("getOccurrencesForDate — slot ending at midnight", () => {
+  it("yields only the 22:00–24:00 occurrence, with no empty 00:00–00:00 tail", () => {
+    const lateTeaching = daypart({ scheduleItems: [{ startMinutes: 1320, endMinutes: 0, days: [] }] });
+    const occurrences = getOccurrencesForDate([lateTeaching], WEDNESDAY, TZ);
+    expect(occurrences.map((o) => [o.startMinutes, o.endMinutes])).toEqual([[1320, 1440]]);
+  });
+});
+
 describe("getOccurrencesForDate — overnight-wrapping slots", () => {
   const nightWorship = daypart({
     id: 9,

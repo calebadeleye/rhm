@@ -44,7 +44,7 @@ export function TodaysSchedule() {
             </NavLink>
           </div>
           <p className="mb-4 text-xs text-ink-faint">
-            Times shown in your local timezone (station broadcasts on {env.stationTimezone.replace("_", " ")}).
+            Times are Lagos time (WAT). Outside Nigeria? Your local time is shown underneath each programme.
           </p>
 
           {isLoading ? (

@@ -2,7 +2,9 @@ import { usePlayer } from "@/context/PlayerContext";
 import { PlayButton } from "@/components/player/PlayButton";
 import { CoverArt } from "@/components/ui/CoverArt";
 import { OfflineState } from "@/components/ui/StateViews";
+import { env } from "@/lib/env";
 import { formatMinutes12 } from "@/lib/liveSchedule";
+import { formatVisitorRange, timeZoneAbbreviation } from "@/lib/timezone";
 import type { DaypartOccurrence } from "@/types/schedule";
 
 interface OnAirNowCardProps {
@@ -12,6 +14,7 @@ interface OnAirNowCardProps {
 
 export function OnAirNowCard({ current, next }: OnAirNowCardProps) {
   const { isStationOffline, retry } = usePlayer();
+  const nextVisitorRange = next ? formatVisitorRange(next.start, next.end, env.stationTimezone) : null;
 
   if (isStationOffline) {
     return (
@@ -46,7 +49,12 @@ export function OnAirNowCard({ current, next }: OnAirNowCardProps) {
       <div className="my-5 border-y border-ink/5 py-4 text-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Next</p>
         <p className="mt-0.5 truncate font-bold text-ink">{next?.daypart.name ?? "—"}</p>
-        {next && <p className="text-xs text-ink-soft">{formatMinutes12(next.startMinutes)}</p>}
+        {next && (
+          <p className="text-xs text-ink-soft">
+            {formatMinutes12(next.startMinutes)} {timeZoneAbbreviation(next.start, env.stationTimezone)}
+            {nextVisitorRange && <span className="text-ink-faint"> · {nextVisitorRange} your time</span>}
+          </p>
+        )}
       </div>
 
       <div className="flex justify-end">

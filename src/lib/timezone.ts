@@ -76,3 +76,53 @@ export function addStationDays(info: StationDateInfo, days: number): StationDate
     weekdayIndex: (info.weekdayIndex + days + 700) % 7,
   };
 }
+
+/** The visitor's own IANA timezone, as the browser reports it. */
+export function getVisitorTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+/** True when `a` and `b` show the same wall-clock time at `instant`, so a
+ * second "your time" label would only repeat the station time. */
+export function sameWallClock(instant: Date, a: string, b: string): boolean {
+  const fmt = (timeZone: string) =>
+    new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short", hour: "numeric", minute: "2-digit" }).format(instant);
+  return fmt(a) === fmt(b);
+}
+
+/** Short timezone label for `timeZone` at `instant`, e.g. "EST", "WAT" or
+ * "GMT-5" where the browser has no abbreviation. Lagos is always "WAT". */
+export function timeZoneAbbreviation(instant: Date, timeZone: string): string {
+  if (timeZone === "Africa/Lagos") return "WAT";
+  const part = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" })
+    .formatToParts(instant)
+    .find((p) => p.type === "timeZoneName");
+  return part?.value ?? timeZone;
+}
+
+/** "7 PM" / "7:30 PM" for an instant in a given timezone. */
+export function formatClock(instant: Date, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(instant);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const minute = get("minute");
+  return `${get("hour")}${minute === "00" ? "" : `:${minute}`} ${get("dayPeriod").toUpperCase()}`;
+}
+
+/** The visitor's local version of a station time range, e.g.
+ * "2 PM – 4 PM EST", or null when the visitor is on station time.
+ * Prefixed with the weekday when the visitor's day differs from the station's. */
+export function formatVisitorRange(
+  start: Date,
+  end: Date,
+  stationTimeZone: string,
+  visitorTimeZone: string = getVisitorTimeZone()
+): string | null {
+  if (sameWallClock(start, stationTimeZone, visitorTimeZone)) return null;
+  const day = (timeZone: string) => new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(start);
+  const dayPrefix = day(visitorTimeZone) !== day(stationTimeZone) ? `${day(visitorTimeZone)} ` : "";
+  return `${dayPrefix}${formatClock(start, visitorTimeZone)} – ${formatClock(end, visitorTimeZone)} ${timeZoneAbbreviation(start, visitorTimeZone)}`;
+}

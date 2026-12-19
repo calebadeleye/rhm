@@ -111,3 +111,46 @@ function formatHHmm(hhmm: string): string {
   const hour12 = hh % 12 === 0 ? 12 : hh % 12;
   return mm === 0 ? `${hour12} ${period}` : `${hour12}:${String(mm).padStart(2, "0")} ${period}`;
 }
+
+const SHORT_DAY: Record<WeekdayCode, string> = {
+  mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun",
+};
+
+function describeDays(days: WeekdayCode[]): string {
+  const sorted = WEEKDAY_ORDER.filter((d) => days.includes(d));
+  if (sorted.length === 7) return "Daily";
+  if (sorted.length === 6 && !sorted.includes("sun")) return "Mon–Sat";
+  if (sorted.length === 5 && !sorted.includes("sat") && !sorted.includes("sun")) return "Weekdays";
+  if (sorted.length === 1) return `${WEEKDAY_LABELS[sorted[0]]}s`;
+  return sorted.map((d) => SHORT_DAY[d]).join(", ");
+}
+
+/** Compact, human summary of when a programme airs, in station time, e.g.
+ * ["Daily 5 AM – 6 AM & 12 PM – 1 PM"] or
+ * ["Mon–Sat 2 PM – 5 PM", "Sundays 2 PM – 4 PM"]. Days that share the same
+ * set of time ranges are grouped together. */
+export function summariseProgrammeTimes(programme: Programme): string[] {
+  const rangesByDay = new Map<WeekdayCode, string[]>();
+  for (const slot of programme.schedule) {
+    rangesByDay.set(slot.day, [...(rangesByDay.get(slot.day) ?? []), `${slot.startTime}-${slot.endTime}`]);
+  }
+
+  const groups = new Map<string, WeekdayCode[]>();
+  for (const day of WEEKDAY_ORDER) {
+    const ranges = rangesByDay.get(day);
+    if (!ranges) continue;
+    const key = [...ranges].sort().join("|");
+    groups.set(key, [...(groups.get(key) ?? []), day]);
+  }
+
+  return [...groups.entries()].map(([key, days]) => {
+    const times = key
+      .split("|")
+      .map((range) => {
+        const [startTime, endTime] = range.split("-");
+        return formatSlotTimeRange({ day: days[0], startTime, endTime });
+      })
+      .join(" & ");
+    return `${describeDays(days)} ${times}`;
+  });
+}

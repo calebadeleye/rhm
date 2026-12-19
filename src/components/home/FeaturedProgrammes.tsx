@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { programmes } from "@/data/programmes";
-import { formatSlotTimeRange, WEEKDAY_LABELS } from "@/lib/schedule";
+import { summariseProgrammeTimes } from "@/lib/schedule";
 import { CoverArt } from "@/components/ui/CoverArt";
 
 export function FeaturedProgrammes() {
@@ -38,9 +38,7 @@ export function FeaturedProgrammes() {
               <p className="mt-1 flex-1 text-sm text-ink-soft">{programme.shortDescription}</p>
               {firstSlot && (
                 <p className="mt-3 text-sm font-semibold text-brand-700">
-                  {programme.schedule.length > 1
-                    ? "Multiple times weekly"
-                    : `${WEEKDAY_LABELS[firstSlot.day]}s ${formatSlotTimeRange(firstSlot)}`}
+                  {summariseProgrammeTimes(programme).join(" · ")} WAT
                 </p>
               )}
             </NavLink>

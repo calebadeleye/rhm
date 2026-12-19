@@ -2,13 +2,13 @@ import { useState } from "react";
 import { Navigate, NavLink, useParams } from "react-router-dom";
 import { Bell, BellRing, Play } from "lucide-react";
 import { Seo } from "@/components/seo/Seo";
-import { getProgrammeBySlug } from "@/data/programmes";
+import { getProgrammeBySlug, LEGACY_PROGRAMME_REDIRECTS } from "@/data/programmes";
 import { getPresenterById } from "@/data/presenters";
 import { sermons } from "@/data/sermons";
 import { CoverArt } from "@/components/ui/CoverArt";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { MessageCard } from "@/components/messages/MessageCard";
-import { formatSlotTimeRange, getNextBroadcast, WEEKDAY_LABELS } from "@/lib/schedule";
+import { getNextBroadcast, summariseProgrammeTimes } from "@/lib/schedule";
 import { downloadIcsReminder, scheduleBrowserReminder } from "@/lib/reminders";
 import { usePlayer } from "@/context/PlayerContext";
 import { env } from "@/lib/env";
@@ -20,7 +20,10 @@ export default function ProgrammeDetail() {
   const { play } = usePlayer();
   const [reminderSet, setReminderSet] = useState(false);
 
-  if (!programme) return <Navigate to="/404" replace />;
+  if (!programme) {
+    const legacyTarget = slug ? LEGACY_PROGRAMME_REDIRECTS[slug] : undefined;
+    return <Navigate to={legacyTarget ?? "/404"} replace />;
+  }
 
   const presenter = getPresenterById(programme.presenterId);
   const nextBroadcast = getNextBroadcast(programme);
@@ -70,20 +73,22 @@ export default function ProgrammeDetail() {
             <p className="mt-4 text-lg text-ink-soft">{programme.description}</p>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              {programme.schedule.map((slot, index) => (
-                <span key={index} className="rounded-full bg-surface-muted px-3 py-1.5 text-sm font-semibold text-ink-soft">
-                  {WEEKDAY_LABELS[slot.day]} {formatSlotTimeRange(slot)}
+              {summariseProgrammeTimes(programme).map((line) => (
+                <span key={line} className="rounded-full bg-surface-muted px-3 py-1.5 text-sm font-semibold text-ink-soft">
+                  {line}
                 </span>
               ))}
             </div>
+            <p className="mt-2 text-xs text-ink-faint">Times are Lagos time (WAT).</p>
 
             {nextBroadcast && (
               <p className="mt-4 text-sm font-semibold text-brand-700">
-                Next broadcast:{" "}
+                Next broadcast (your time):{" "}
                 {nextBroadcast.toLocaleString(undefined, {
                   weekday: "long",
                   hour: "numeric",
                   minute: "2-digit",
+                  timeZoneName: "short",
                 })}
               </p>
             )}

@@ -120,6 +120,11 @@ export default function Schedule() {
               From morning devotion to overnight worship, we're here 24/7 with uplifting music,
               the Word, prayer and real hope.
             </p>
+            <p className="mt-3 max-w-xl text-sm text-ink-faint">
+              Times are Lagos time (WAT). Our main programmes air twice a day: once for Nigeria and
+              again about six hours later for listeners in the United States and Canada. Outside
+              Nigeria? Your local time is shown under each programme.
+            </p>
           </div>
 
           <OnAirNowCard current={current} next={next} />

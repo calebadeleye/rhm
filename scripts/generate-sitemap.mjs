@@ -5,12 +5,12 @@ import { resolve } from "node:path";
 // Keep this list in sync when adding/removing content entries.
 const programmeSlugs = [
   "morning-devotion",
-  "redemption-word",
-  "worship-flow",
-  "real-talk-live",
-  "victory-in-prayer",
-  "sermons-and-messages",
-  "testimonies",
+  "worship-and-reflection",
+  "morning-praise",
+  "afternoon-gospel-mix",
+  "faith-hour",
+  "evening-word-and-worship",
+  "sunday-service",
   "overnight-worship",
 ];
 

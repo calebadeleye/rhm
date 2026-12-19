@@ -53,6 +53,16 @@ export function hhmmToMinutes(value: unknown): number | null {
   return hours * 60 + minutes;
 }
 
+/** AzuraCast stores schedule days as ISO weekdays: 1 (Monday) – 7 (Sunday).
+ * Our public API uses 0 (Sunday) – 6 (Saturday), like JS Date.getDay().
+ * Out-of-range values are dropped; the result is sorted and de-duplicated. */
+export function isoDaysToSundayFirst(days: unknown[]): number[] {
+  const converted = days
+    .filter((d): d is number => typeof d === "number" && Number.isInteger(d) && d >= 1 && d <= 7)
+    .map((d) => d % 7);
+  return [...new Set(converted)].sort((a, b) => a - b);
+}
+
 export function normalisePlaylist(raw: RawPlaylist): SafePlaylist | null {
   if (raw.id == null || !raw.is_enabled) return null;
 
@@ -62,9 +72,7 @@ export function normalisePlaylist(raw: RawPlaylist): SafePlaylist | null {
           const startMinutes = hhmmToMinutes(item.start_time);
           const endMinutes = hhmmToMinutes(item.end_time);
           if (startMinutes == null || endMinutes == null) return null;
-          const days = Array.isArray(item.days)
-            ? item.days.filter((d): d is number => typeof d === "number" && d >= 0 && d <= 6)
-            : [];
+          const days = Array.isArray(item.days) ? isoDaysToSundayFirst(item.days) : [];
           return { startMinutes, endMinutes, days };
         })
         .filter((item): item is SafeScheduleItem => item !== null)

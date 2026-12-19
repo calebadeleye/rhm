@@ -8,11 +8,13 @@ export type DaypartCategory = "worship" | "teaching" | "prayer" | "talk" | "spec
  */
 export const DAYPART_CATEGORY_BY_SHORT_NAME: Record<string, DaypartCategory> = {
   morning_devotional: "prayer",
+  worship_and_reflection: "teaching",
   morning_praise: "worship",
-  gospel_inspiration: "worship",
-  afternoon_gospel_mix: "talk",
+  afternoon_gospel_mix: "worship",
+  faith_hour: "teaching",
   evening_word_and_worship: "teaching",
   night_worship: "worship",
+  sunday_service: "special",
 };
 
 export const DEFAULT_DAYPART_CATEGORY: DaypartCategory = "special";

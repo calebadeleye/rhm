@@ -4,7 +4,7 @@ import { Seo } from "@/components/seo/Seo";
 import { programmes } from "@/data/programmes";
 import { getPresenterById } from "@/data/presenters";
 import { CoverArt } from "@/components/ui/CoverArt";
-import { formatSlotTimeRange, WEEKDAY_LABELS } from "@/lib/schedule";
+import { summariseProgrammeTimes } from "@/lib/schedule";
 import type { ProgrammeCategory } from "@/types/content";
 
 const CATEGORIES: { id: ProgrammeCategory | "all"; label: string }[] = [
@@ -68,9 +68,7 @@ export default function Programmes() {
                   <p className="mt-3 text-xs font-semibold text-ink-faint">{presenter?.name}</p>
                   {firstSlot && (
                     <p className="mt-1 text-sm font-semibold text-brand-700">
-                      {programme.schedule.length > 1
-                        ? "Multiple times weekly"
-                        : `${WEEKDAY_LABELS[firstSlot.day]}s ${formatSlotTimeRange(firstSlot)}`}
+                      {summariseProgrammeTimes(programme).join(" · ")} WAT
                     </p>
                   )}
                 </div>

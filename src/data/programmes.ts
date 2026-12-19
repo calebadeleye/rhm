@@ -1,4 +1,4 @@
-import type { Programme } from "@/types/content";
+import type { BroadcastSlot, Programme, WeekdayCode } from "@/types/content";
 
 /**
  * Editable programme catalogue. This is the source of truth for the public
@@ -7,165 +7,131 @@ import type { Programme } from "@/types/content";
  * Replace this file with a database-backed loader when the admin backend
  * ships; consuming components only depend on the exported shape.
  */
+const ALL_DAYS: WeekdayCode[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const MON_TO_SAT: WeekdayCode[] = ["mon", "tue", "wed", "thu", "fri", "sat"];
+
+/** One slot per listed day. Times are 24h "HH:mm" in station time (Lagos);
+ * "00:00" as an end time means midnight. */
+function slots(days: WeekdayCode[], ...ranges: [string, string][]): BroadcastSlot[] {
+  return days.flatMap((day) => ranges.map(([startTime, endTime]) => ({ day, startTime, endTime })));
+}
+
+/**
+ * Programme catalogue. Mirrors the playlists scheduled on AzuraCast (the live
+ * schedule page reads those directly); keep the two in step when the grid
+ * changes. Each main programme airs once for Nigeria and again about six hours
+ * later for listeners in North America.
+ */
 export const programmes: Programme[] = [
   {
     id: "morning-devotion",
     slug: "morning-devotion",
-    title: "Morning Devotion",
-    shortDescription: "A short daily devotion to anchor your morning in Scripture and prayer.",
+    title: "Morning Devotional",
+    shortDescription: "A short daily devotional to anchor your day in Scripture and prayer.",
     description:
-      "Morning Devotion opens each broadcast day with a brief reading, a moment of reflection and a short prayer, walking through a passage of Scripture in five minutes or less to give listeners a steady, unhurried start before the day begins.",
+      "Morning Devotional opens the broadcast day with the Daybreak devotional series: a reading, a moment of reflection and prayer. It airs at dawn in Nigeria and again at 6 AM Eastern for listeners in the United States and Canada.",
     presenterId: "",
-    category: "teaching",
+    category: "prayer",
     coverImageUrl: "",
-    schedule: [
-      { day: "mon", startTime: "05:30", endTime: "06:00" },
-      { day: "tue", startTime: "05:30", endTime: "06:00" },
-      { day: "wed", startTime: "05:30", endTime: "06:00" },
-      { day: "thu", startTime: "05:30", endTime: "06:00" },
-      { day: "fri", startTime: "05:30", endTime: "06:00" },
-      { day: "sat", startTime: "05:30", endTime: "06:00" },
-      { day: "sun", startTime: "05:30", endTime: "06:00" },
-    ],
+    schedule: slots(ALL_DAYS, ["05:00", "06:00"], ["12:00", "13:00"]),
   },
   {
-    id: "redemption-word",
-    slug: "redemption-word",
-    title: "Redemption Word",
-    shortDescription: "Bible teaching that transforms lives, twice each weekday.",
+    id: "worship-and-reflection",
+    slug: "worship-and-reflection",
+    title: "Worship and Reflection",
+    shortDescription: "Short, practical messages of hope and trust in God.",
     description:
-      "Redemption Word is our flagship teaching programme, opening the Scriptures verse by verse and addressing real questions of faith and life with clarity and compassion. Broadcast twice daily so listeners can catch it on their morning commute or in the evening.",
+      "Worship and Reflection carries 25-minute radio messages from Triad Church of Faith on trusting God through difficult seasons. It follows Morning Devotional in Nigeria and repeats at 7 AM Eastern.",
     presenterId: "",
     category: "teaching",
     coverImageUrl: "",
-    schedule: [
-      { day: "mon", startTime: "06:00", endTime: "07:00" },
-      { day: "mon", startTime: "18:00", endTime: "19:00" },
-      { day: "tue", startTime: "06:00", endTime: "07:00" },
-      { day: "tue", startTime: "18:00", endTime: "19:00" },
-      { day: "wed", startTime: "06:00", endTime: "07:00" },
-      { day: "wed", startTime: "18:00", endTime: "19:00" },
-      { day: "thu", startTime: "06:00", endTime: "07:00" },
-      { day: "thu", startTime: "18:00", endTime: "19:00" },
-      { day: "fri", startTime: "06:00", endTime: "07:00" },
-      { day: "fri", startTime: "18:00", endTime: "19:00" },
-    ],
+    schedule: slots(ALL_DAYS, ["06:00", "07:00"], ["13:00", "14:00"]),
   },
   {
     id: "morning-praise",
     slug: "morning-praise",
     title: "Morning Praise",
-    shortDescription: "Uplifting songs and an encouraging word to start your day.",
+    shortDescription: "Uplifting hymns and gospel classics to start your day.",
     description:
-      "Morning Praise sets the tone for the day with uplifting worship music and an encouraging word from Caleb Adeleye, helping listeners start their morning grounded in faith and hope.",
+      "Morning Praise sets the tone for the day with hymns, gospel classics and uplifting worship music, helping listeners start their morning grounded in faith and hope.",
     presenterId: "caleb-adeleye",
     category: "worship",
     coverImageUrl: "/images/presenters/caleb_adeleye.png",
-    schedule: [
-      { day: "mon", startTime: "08:00", endTime: "10:00" },
-      { day: "tue", startTime: "08:00", endTime: "10:00" },
-      { day: "wed", startTime: "08:00", endTime: "10:00" },
-      { day: "thu", startTime: "08:00", endTime: "10:00" },
-      { day: "fri", startTime: "08:00", endTime: "10:00" },
-      { day: "sat", startTime: "08:00", endTime: "10:00" },
-      { day: "sun", startTime: "08:00", endTime: "10:00" },
-    ],
+    schedule: [...slots(MON_TO_SAT, ["07:00", "12:00"]), ...slots(["sun"], ["07:00", "10:00"])],
   },
   {
-    id: "worship-flow",
-    slug: "worship-flow",
-    title: "Worship Flow",
-    shortDescription: "Continuous worship music to uplift your spirit throughout the day.",
+    id: "afternoon-gospel-mix",
+    slug: "afternoon-gospel-mix",
+    title: "Afternoon Gospel Mix",
+    shortDescription: "Hymns, southern gospel and worship through the afternoon.",
     description:
-      "Worship Flow fills the gaps between our live programmes with a curated rotation of contemporary and classic worship music, selected by the Redemption Worship Team to keep your heart set on Jesus wherever you are.",
+      "Afternoon Gospel Mix brings together classic hymns, southern gospel and contemporary worship. It plays through the Nigerian afternoon, which is morning across North America.",
     presenterId: "worship-team",
     category: "worship",
     coverImageUrl: "",
-    schedule: [
-      { day: "mon", startTime: "09:00", endTime: "12:00" },
-      { day: "mon", startTime: "13:00", endTime: "18:00" },
-      { day: "tue", startTime: "09:00", endTime: "12:00" },
-      { day: "tue", startTime: "13:00", endTime: "18:00" },
-      { day: "wed", startTime: "09:00", endTime: "12:00" },
-      { day: "wed", startTime: "13:00", endTime: "18:00" },
-      { day: "thu", startTime: "09:00", endTime: "12:00" },
-      { day: "thu", startTime: "13:00", endTime: "18:00" },
-      { day: "fri", startTime: "09:00", endTime: "12:00" },
-      { day: "fri", startTime: "13:00", endTime: "18:00" },
-      { day: "fri", startTime: "19:00", endTime: "21:00" },
-      { day: "sat", startTime: "09:00", endTime: "20:00" },
-      { day: "sun", startTime: "13:00", endTime: "22:00" },
-    ],
+    schedule: [...slots(MON_TO_SAT, ["14:00", "18:00"]), ...slots(["sun"], ["14:00", "16:00"])],
   },
   {
-    id: "real-talk-live",
-    slug: "real-talk-live",
-    title: "Real Talk Live",
-    shortDescription: "Real conversations. Real faith. Real life. Every Tuesday night.",
+    id: "faith-hour",
+    slug: "faith-hour",
+    title: "Faith Hour",
+    shortDescription: "Teaching on faith, healing and the Word of God.",
     description:
-      "Real Talk Live is an open, honest conversation about the questions Christians actually wrestle with — work, relationships, doubt, culture and calling — hosted by Jonathan Hayes with guests and listener call-ins.",
-    presenterId: "jonathan-hayes",
-    category: "talk",
-    coverImageUrl: "",
-    schedule: [{ day: "tue", startTime: "19:00", endTime: "20:00" }],
-  },
-  {
-    id: "victory-in-prayer",
-    slug: "victory-in-prayer",
-    title: "Victory in Prayer",
-    shortDescription: "Powerful prayer. Real breakthroughs. Every Saturday morning.",
-    description:
-      "The Redemption Prayer Team leads listeners in focused, Scripture-grounded prayer over the needs submitted through our prayer request line, believing together for breakthrough.",
-    presenterId: "prayer-team",
-    category: "prayer",
-    coverImageUrl: "",
-    schedule: [{ day: "sat", startTime: "08:00", endTime: "09:00" }],
-  },
-  {
-    id: "sermons-and-messages",
-    slug: "sermons-and-messages",
-    title: "Sermons and Messages",
-    shortDescription: "Our Sunday teaching, broadcast live from the Redemption Radio studio.",
-    description:
-      "Sermons and Messages carries our Sunday teaching service live, followed throughout the week by highlights from recent messages. A full library of past sermons is available on the Messages page.",
+      "Faith Hour features teaching on faith, divine healing and living by the Word, including messages from Kenneth E. Hagin. It airs in the Nigerian evening and again at 4 PM Eastern.",
     presenterId: "",
     category: "teaching",
     coverImageUrl: "",
-    schedule: [{ day: "sun", startTime: "10:00", endTime: "11:30" }],
+    schedule: slots(ALL_DAYS, ["18:00", "20:00"], ["22:00", "00:00"]),
   },
   {
-    id: "testimonies-programme",
-    slug: "testimonies",
-    title: "Testimonies",
-    shortDescription: "Stories of God's faithfulness from listeners like you.",
+    id: "evening-word-and-worship",
+    slug: "evening-word-and-worship",
+    title: "Evening Word and Worship",
+    shortDescription: "Messages from Bro. H. A. Adeleye, every evening.",
     description:
-      "Every Wednesday, Sarah Collins shares testimonies submitted by Redemption Radio listeners — stories of healing, provision, deliverance and hope — as encouragement that God is still moving.",
-    presenterId: "sarah-collins",
-    category: "testimony",
+      "Evening Word and Worship carries messages from Bro. H. A. Adeleye on repentance, salvation and the presence of God. It airs at prime time in Nigeria and again at 6 PM Eastern for North American evenings.",
+    presenterId: "bro-h-a-adeleye",
+    category: "teaching",
     coverImageUrl: "",
-    schedule: [{ day: "wed", startTime: "12:00", endTime: "12:30" }],
+    schedule: slots(ALL_DAYS, ["20:00", "22:00"], ["00:00", "02:00"]),
+  },
+  {
+    id: "sunday-service",
+    slug: "sunday-service",
+    title: "Sunday Service",
+    shortDescription: "Sunday sermons at 10 AM in Lagos and 10 AM Eastern.",
+    description:
+      "Sunday Service brings a full sermon to your Sunday morning, wherever you are: at 10 AM in Lagos for listeners in Nigeria, and again at 10 AM Eastern for listeners in the United States and Canada.",
+    presenterId: "",
+    category: "teaching",
+    coverImageUrl: "",
+    schedule: slots(["sun"], ["10:00", "12:00"], ["16:00", "18:00"]),
   },
   {
     id: "overnight-worship",
     slug: "overnight-worship",
-    title: "Overnight Worship",
-    shortDescription: "Soaking worship music through the night, every night.",
+    title: "Night Worship",
+    shortDescription: "Classic hymns and organ music through the night.",
     description:
-      "From midnight to dawn, Overnight Worship plays instrumental and soaking worship music — a peaceful soundtrack for prayer, rest or the night shift.",
+      "Night Worship plays classic hymns and organ music through the Nigerian night, which is evening across North America: a peaceful soundtrack for prayer, rest or the night shift.",
     presenterId: "worship-team",
     category: "overnight",
     coverImageUrl: "",
-    schedule: [
-      { day: "mon", startTime: "00:00", endTime: "05:30" },
-      { day: "tue", startTime: "00:00", endTime: "05:30" },
-      { day: "wed", startTime: "00:00", endTime: "05:30" },
-      { day: "thu", startTime: "00:00", endTime: "05:30" },
-      { day: "fri", startTime: "00:00", endTime: "05:30" },
-      { day: "sat", startTime: "00:00", endTime: "05:30" },
-      { day: "sun", startTime: "00:00", endTime: "05:30" },
-    ],
+    schedule: slots(ALL_DAYS, ["02:00", "05:00"]),
   },
 ];
+
+/** Programmes retired in December 2026, sent to their nearest
+ * replacement so old links and search results still land somewhere useful. */
+export const LEGACY_PROGRAMME_REDIRECTS: Record<string, string> = {
+  "redemption-word": "/programmes/evening-word-and-worship",
+  "worship-flow": "/programmes/afternoon-gospel-mix",
+  "sermons-and-messages": "/programmes/sunday-service",
+  "real-talk-live": "/programmes",
+  "victory-in-prayer": "/programmes",
+  testimonies: "/testimonies",
+  "bible-study": "/programmes",
+};
 
 export function getProgrammeBySlug(slug: string): Programme | undefined {
   return programmes.find((programme) => programme.slug === slug);
