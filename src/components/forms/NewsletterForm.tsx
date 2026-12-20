@@ -7,7 +7,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   const [email, setEmail] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { status, errorMessage, submit } = useFormSubmit<{ email: string; website: string }>(
+  const { status, errorMessage, response, submit } = useFormSubmit<{ email: string; website: string }>(
     "/newsletter"
   );
 
@@ -24,9 +24,14 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
   };
 
   if (status === "success") {
+    // GreenMail emails a confirmation link first (double opt-in): "pending".
+    const pending = response?.status === "pending";
     return (
-      <p className="flex items-center gap-2 text-sm font-semibold text-brand-700">
-        <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> You&rsquo;re subscribed. Thank you!
+      <p role="status" className="flex items-center gap-2 text-sm font-semibold text-brand-700">
+        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {pending
+          ? "Almost done! Check your inbox and click the link to confirm."
+          : "You\u2019re subscribed. Thank you!"}
       </p>
     );
   }

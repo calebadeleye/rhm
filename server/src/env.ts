@@ -27,6 +27,14 @@ export const env = {
   // just a mailbox address — so it's safe to default it.
   contactRecipientEmail: process.env.CONTACT_RECIPIENT_EMAIL ?? "redemptionhourorg@gmail.com",
 
+  // Newsletter sign-ups go to a GreenMail sign-up form (see
+  // src/lib/greenmail.ts). Both values come from GreenMail → Campaigns →
+  // Sign-up forms. Left blank, sign-ups are only stored on disk (dev).
+  greenmail: {
+    subscribeUrl: process.env.GREENMAIL_SUBSCRIBE_URL ?? "",
+    formSecret: process.env.GREENMAIL_FORM_SECRET ?? "",
+  },
+
   // SMTP credentials for outbound form notifications. Left blank in an
   // unconfigured environment; sendNotificationEmail() no-ops (and logs a
   // warning) rather than throwing when these aren't set, so form

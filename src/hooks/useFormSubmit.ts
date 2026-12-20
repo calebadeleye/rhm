@@ -9,11 +9,14 @@ type SubmitStatus = "idle" | "submitting" | "success" | "error";
 export function useFormSubmit<TPayload>(endpoint: string) {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // The backend's JSON reply on success (e.g. the newsletter's { status }).
+  const [responseBody, setResponse] = useState<Record<string, unknown> | null>(null);
 
   const submit = useCallback(
     async (payload: TPayload) => {
       setStatus("submitting");
       setErrorMessage(null);
+      setResponse(null);
       try {
         const response = await fetch(`${env.apiBase}${endpoint}`, {
           method: "POST",
@@ -26,6 +29,7 @@ export function useFormSubmit<TPayload>(endpoint: string) {
           throw new Error(body?.message ?? "The form could not be submitted. Please try again.");
         }
 
+        setResponse(await response.json().catch(() => ({})));
         setStatus("success");
         return true;
       } catch (error) {
@@ -42,7 +46,8 @@ export function useFormSubmit<TPayload>(endpoint: string) {
   const reset = useCallback(() => {
     setStatus("idle");
     setErrorMessage(null);
+    setResponse(null);
   }, []);
 
-  return { status, errorMessage, submit, reset };
+  return { status, errorMessage, response: responseBody, submit, reset };
 }
