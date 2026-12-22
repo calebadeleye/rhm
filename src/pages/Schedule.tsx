@@ -121,8 +121,8 @@ export default function Schedule() {
               the Word, prayer and real hope.
             </p>
             <p className="mt-3 max-w-xl text-sm text-ink-faint">
-              Times are Lagos time (WAT). Our main programmes air twice a day: once for Nigeria and
-              again about six hours later for listeners in the United States and Canada. Outside
+              Times are Lagos time (WAT). Some programmes repeat later in the day for listeners in
+              the United States and Canada. Between programmes we play gospel music. Outside
               Nigeria? Your local time is shown under each programme.
             </p>
           </div>

@@ -19,8 +19,8 @@ function slots(days: WeekdayCode[], ...ranges: [string, string][]): BroadcastSlo
 /**
  * Programme catalogue. Mirrors the playlists scheduled on AzuraCast (the live
  * schedule page reads those directly); keep the two in step when the grid
- * changes. Each main programme airs once for Nigeria and again about six hours
- * later for listeners in North America.
+ * changes. Some programmes repeat later in the day for listeners in North
+ * America. Hours no programme covers play general gospel music.
  */
 export const programmes: Programme[] = [
   {
@@ -29,11 +29,11 @@ export const programmes: Programme[] = [
     title: "Morning Devotional",
     shortDescription: "A short daily devotional to anchor your day in Scripture and prayer.",
     description:
-      "Morning Devotional opens the broadcast day with the Daybreak devotional series: a reading, a moment of reflection and prayer. It airs at dawn in Nigeria and again at 6 AM Eastern for listeners in the United States and Canada.",
+      "Morning Devotional opens the broadcast day with the Daybreak devotional series: a reading, a moment of reflection and prayer. One episode airs each day at 5 AM Lagos time, followed by gospel music.",
     presenterId: "",
     category: "prayer",
     coverImageUrl: "",
-    schedule: slots(ALL_DAYS, ["05:00", "06:00"], ["12:00", "13:00"]),
+    schedule: slots(ALL_DAYS, ["05:00", "06:00"]),
   },
   {
     id: "worship-and-reflection",
@@ -93,11 +93,11 @@ export const programmes: Programme[] = [
     title: "Faith Hour",
     shortDescription: "Teaching on faith, healing and the Word of God.",
     description:
-      "Faith Hour features teaching on faith, divine healing and living by the Word, including messages from Kenneth E. Hagin. It airs in the Nigerian evening and again at 4 PM Eastern.",
+      "Faith Hour features teaching on faith, divine healing and living by the Word, including messages from Kenneth E. Hagin. One message airs each day at 6 PM Lagos time, followed by gospel music.",
     presenterId: "",
     category: "teaching",
     coverImageUrl: "",
-    schedule: slots(ALL_DAYS, ["18:00", "20:00"], ["22:00", "00:00"]),
+    schedule: slots(ALL_DAYS, ["18:00", "20:00"]),
   },
   {
     id: "evening-word-and-worship",
